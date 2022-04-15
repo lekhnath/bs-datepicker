@@ -3,6 +3,7 @@
 import Datepicker from 'datepicker';
 import {closest} from './src/utils';
 import en from 'locale/en';
+import ne from 'locale/ne';
 import {createPopper} from '@popperjs/core';
 let $input1 = document.querySelector('#dp1');
 let $input2 = document.querySelector('#dp2');
@@ -13,7 +14,25 @@ import anime from 'animejs';
 
 let mDate = new Date();
 
+window.Datepicker = Datepicker;
+
+import {ad2bs, bs2ad} from './src/convertDate';
+
+// console.log('AD -> BS', ad2bs(new Date(1992, 4, 30)));
+// console.log('AD -> BS', ad2bs(new Date(1990, 2, 25)));
+// console.log('AD -> BS', ad2bs(new Date(2022, 3, 14)));
+// console.log('AD -> BS', ad2bs(new Date(2022, 3, 15)));
+// console.log('AD -> BS', ad2bs(new Date(1933, 3, 12)));
+// console.log('AD -> BS', ad2bs(new Date(1933, 3, 13)));
+// console.log('AD -> BS', ad2bs(new Date(1933, 3, 14)));
+// console.log('AD -> BS', ad2bs(new Date()));
+console.log('Info', new Date(1992, 4, 30));
+console.log('BS -> AD', bs2ad(2049, 2, 17));
+// console.log('BS -> AD', bs2ad(2046, 12, 12));
+// console.log('BS -> AD', bs2ad(2079, 1, 2));
+
 let opts = {
+    locale: ne,
     // minDate: Date.now(),
     inline: false,
     visible: false,

@@ -3,7 +3,7 @@
   "version": "3.1.1",
   "scripts": {
     "dev": "set NODE_ENV=development&& webpack",
-    "dev:serve": "npm run browser&& set NODE_ENV=development&& webpack serve",
+    "dev:serve": "NODE_ENV=development webpack serve",
     "prod": "set NODE_ENV=production&& webpack",
     "browser": "open-cli http://localhost:8080 -- 'chrome' ",
     "build": "node scripts/build.js",

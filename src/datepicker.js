@@ -24,6 +24,7 @@ import consts from './consts';
 
 import './datepickerVars.scss';
 import './datepicker.scss';
+import { ad2bs, bs2ad, daysInMonth } from './convertDate';
 
 let $body = '',
     $datepickersContainer = '',
@@ -352,9 +353,12 @@ export default class Datepicker {
         let result = string,
             locale = this.locale,
             parsedDate = getParsedDate(date),
+            parsedDateBS = ad2bs(date),
             decade = getDecade(date),
             replacer = Datepicker.replacer,
             dayPeriod = 'am';
+        
+        // console.log(parsedDate, parsedDateBS);
 
         if (this.opts.timepicker && this.timepicker) {
             dayPeriod = this.timepicker.getDayPeriod(date).dayPeriod;
@@ -383,18 +387,22 @@ export default class Datepicker {
             EEEE: locale.days[parsedDate.day],
 
             // Date of month
-            d: parsedDate.date,
-            dd: parsedDate.fullDate,
+            d: parsedDateBS.date,
+            dd: parsedDateBS.date,
+            // dd: parsedDate.fullDate,
 
             // Months
-            M: parsedDate.month + 1,
-            MM: parsedDate.fullMonth,
-            MMM: locale.monthsShort[parsedDate.month],
-            MMMM: locale.months[parsedDate.month],
+            M: parsedDateBS.month,
+            M: parsedDateBS.month,
+            MMM: locale.monthsShort[parsedDateBS.month - 1],
+            MMMM: locale.months[parsedDateBS.month -1],
+            // MM: parsedDate.fullMonth,
+            // MMM: locale.monthsShort[parsedDate.month],
+            // MMMM: locale.months[parsedDate.month],
 
             // Years
-            yy: parsedDate.year.toString().slice(-2),
-            yyyy: parsedDate.year,
+            yy: parsedDateBS.year.toString().slice(-2),
+            yyyy: parsedDateBS.year,
             yyyy1: decade[0],
             yyyy2: decade[1]
         };
@@ -415,13 +423,20 @@ export default class Datepicker {
 
         switch (this.currentView) {
             case consts.days:
-                this.setViewDate(new Date(year, month + 1, 1));
+                if (month === 12) {
+                    month = 1;
+                    year += 1;
+                } else {
+                    month += 1;
+                }
+
+                this.setViewDate(bs2ad(year, month, 1));
                 break;
             case consts.months:
-                this.setViewDate(new Date(year + 1, month, 1));
+                this.setViewDate(bs2ad(year + 1, month, 1));
                 break;
             case consts.years:
-                this.setViewDate(new Date(year + 10, 0, 1));
+                this.setViewDate(bs2ad(year + 10, 1, 1));
                 break;
         }
     }
@@ -432,15 +447,27 @@ export default class Datepicker {
     prev = () => {
         let {year, month} = this.parsedViewDate;
 
+        console.log('next', year, month - 1);
+        
         switch (this.currentView) {
             case consts.days:
-                this.setViewDate(new Date(year, month - 1, 1));
+
+                if (month === 1) {
+                    month = 12;
+                    year -= 1;
+                } else {
+                    month -= 1;
+                }
+                const d = bs2ad(year, month, 1);
+
+                console.log('D', d);
+                this.setViewDate(d);
                 break;
             case consts.months:
-                this.setViewDate(new Date(year - 1, month, 1));
+                this.setViewDate(bs2ad(year - 1, month, 1));
                 break;
             case consts.years:
-                this.setViewDate(new Date(year - 10, 0, 1));
+                this.setViewDate(bs2ad(year - 10, 1, 1));
                 break;
         }
     }
@@ -474,6 +501,7 @@ export default class Datepicker {
         } = this.opts;
         let selectedDaysLen = selectedDates.length;
         let newViewDate;
+        let bsDate;
 
         if (Array.isArray(date)) {
             date.forEach((d) => {
@@ -486,20 +514,30 @@ export default class Datepicker {
         }
 
         date = createDate(date);
+        bsDate = ad2bs(date);
+
 
         if (!(date instanceof Date)) return;
 
         // Checks if selected date is out of current month or decade
         // If so, change `viewDate`
         if (currentView === consts.days) {
-            if (date.getMonth() !== parsedViewDate.month && moveToOtherMonthsOnSelect) {
-                newViewDate = new Date(date.getFullYear(), date.getMonth(), 1);
+            // if (date.getMonth() !== parsedViewDate.month && moveToOtherMonthsOnSelect) {
+            //     newViewDate = new Date(date.getFullYear(), date.getMonth(), 1);
+            // }
+
+            if(bsDate.month !== parsedViewDate.month && moveToOtherMonthsOnSelect) {
+                newViewDate = bs2ad(bsDate.year, bsDate.month, 1);
             }
         }
 
         if (currentView === consts.years) {
-            if (date.getFullYear() !== parsedViewDate.year && moveToOtherYearsOnSelect) {
-                newViewDate = new Date(date.getFullYear(), 0, 1);
+            // if (date.getFullYear() !== parsedViewDate.year && moveToOtherYearsOnSelect) {
+            //     newViewDate = new Date(date.getFullYear(), 0, 1);
+            // }
+
+            if(bsDate.year !== parsedViewDate.year && moveToOtherYearsOnSelect) {
+                newViewDate = bs2ad(bsDate.year, 1, 1);
             }
         }
 
@@ -885,14 +923,16 @@ export default class Datepicker {
             minViewIndex = 0;
 
         date = createDate(date || this.focusDate || this.viewDate);
-
+        
         if (!(date instanceof Date)) return;
 
+        
+        let bsDate = ad2bs(date);
         let nextView = dir === 'up' ? this.viewIndex + 1 : this.viewIndex - 1;
         if (nextView > maxViewIndex) nextView = maxViewIndex;
         if (nextView < minViewIndex) nextView = minViewIndex;
 
-        this.setViewDate(new Date(date.getFullYear(), date.getMonth(), 1));
+        this.setViewDate(bs2ad(bsDate.year, bsDate.month, 1));
         this.setCurrentView(this.viewIndexes[nextView]);
     }
 
@@ -1166,19 +1206,22 @@ export default class Datepicker {
     // -------------------------------------------------
 
     isOtherMonth = (date) => {
-        let {month} = getParsedDate(date);
+        // let {month} = getParsedDate(date);
+        let {month} = ad2bs(date);
 
         return month !== this.parsedViewDate.month;
     }
 
     isOtherYear = (date) => {
-        let {year} = getParsedDate(date);
+        // let {year} = getParsedDate(date);
+        let {year} = ad2bs(date);
 
         return year !== this.parsedViewDate.year;
     }
 
     isOtherDecade = (date) => {
-        let {year} = getParsedDate(date);
+        // let {year} = getParsedDate(date);
+        let { year }  = ad2bs(date);
         let [firstDecadeYear, lastDecadeYear] = getDecade(this.viewDate);
 
         return year < firstDecadeYear || year > lastDecadeYear;
@@ -1274,8 +1317,21 @@ export default class Datepicker {
     //  Helpers
     // -------------------------------------------------
 
+    static ad2bs(date) {
+        return ad2bs(date);
+    }
+
+    static bs2ad(year, month, date) {
+        return bs2ad(year, month, date);
+    }
+
+    static daysInBSMonth(year, month) {
+        return daysInMonth(year, month);
+    }
+
     get parsedViewDate() {
-        return getParsedDate(this.viewDate);
+        // return getParsedDate(this.viewDate);
+        return ad2bs(this.viewDate);
     }
 
     get currentViewSingular() {

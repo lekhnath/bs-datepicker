@@ -4,6 +4,7 @@
  * @param {Document|HTMLElement} [context=document]
  */
 import consts from './consts';
+import { ad2bs } from './convertDate';
 
 export function getEl(el, context = document) {
     return typeof el === 'string'
@@ -132,7 +133,7 @@ export function getLeadingZeroNum(num) {
  * @return {number[]} - array of two years, decade start - decade end
  */
 export function getDecade(date) {
-    let firstYear = Math.floor(date.getFullYear() / 10) * 10;
+    let firstYear = Math.floor(ad2bs(date).year / 10) * 10;
     return [firstYear, firstYear + 9];
 }
 

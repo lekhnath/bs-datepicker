@@ -16,6 +16,7 @@ import {
 import DatepickerCell from './datepickerCell';
 
 import './datepickerBody.scss';
+import { ad2bs, bs2ad, daysInMonth } from './convertDate';
 
 let templates = {
     [consts.days]:'' +
@@ -100,11 +101,14 @@ export default class DatepickerBody {
     }
 
     _getDaysCells() {
-        let {viewDate, locale: {firstDay}} = this.dp,
-            totalMonthDays = getDaysCount(viewDate),
-            {year, month} = getParsedDate(viewDate),
-            firstMonthDay = new Date(year, month, 1),
-            lastMonthDay = new Date(year, month, totalMonthDays),
+
+        let {viewDate, locale: {firstDay}} = this.dp;
+        let {year: bsYear, month: bsMonth} = ad2bs(viewDate);
+
+        let
+            totalMonthDays = daysInMonth(bsYear, bsMonth),
+            firstMonthDay = bs2ad(bsYear, bsMonth, 1),
+            lastMonthDay = bs2ad(bsYear, bsMonth, totalMonthDays),
             daysFromPrevMonth = firstMonthDay.getDay() - firstDay,
             daysFromNextMonth = 6 - lastMonthDay.getDay() + firstDay;
 
@@ -146,10 +150,10 @@ export default class DatepickerBody {
     _generateMonthCells() {
         let totalMonths = 12,
             {year} = this.dp.parsedViewDate,
-            currentMonth = 0;
+            currentMonth = 1;
 
-        while (currentMonth < totalMonths) {
-            this.cells.push(this._generateCell(new Date(year, currentMonth)));
+        while (currentMonth <= totalMonths) {
+            this.cells.push(this._generateCell(bs2ad(year, currentMonth, 1)));
             currentMonth++;
         }
     }
@@ -161,7 +165,7 @@ export default class DatepickerBody {
             year = firstYear;
 
         while (year <= lastYear) {
-            this.cells.push(this._generateCell(new Date(year, 0)));
+            this.cells.push(this._generateCell(bs2ad(year, 1, 1)));
             year++;
         }
     }

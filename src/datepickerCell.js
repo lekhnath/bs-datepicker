@@ -8,6 +8,7 @@ import {
     isDateBigger,
     isDateBetween,
 } from './utils';
+import { ad2bs } from './convertDate';
 
 import './datepickerCell.scss';
 
@@ -113,7 +114,8 @@ export default class DatepickerCell {
     }
 
     _getHtml() {
-        let {year, month, date} = getParsedDate(this.date);
+        // let {year, month, date} = getParsedDate(this.date);
+        let {year, month, date} = ad2bs(this.date);
         let {showOtherMonths, showOtherYears} = this.opts;
 
         if (this.customData?.html) {
@@ -124,7 +126,7 @@ export default class DatepickerCell {
             case consts.days:
                 return !showOtherMonths && this.isOtherMonth ? '' : date;
             case consts.months:
-                return this.dp.locale[this.opts.monthsField][month];
+                return this.dp.locale[this.opts.monthsField][month - 1];
             case consts.years:
                 return !showOtherYears && this.isOtherDecade ? '' : year;
         }
