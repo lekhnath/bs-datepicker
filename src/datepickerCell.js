@@ -58,14 +58,15 @@ export default class DatepickerCell {
     }
 
     _createElement() {
-        let {year, month, date} = getParsedDate(this.date);
+        let {year, month, date} = ad2bs(this.date);
 
         this.$cell = createElement({
             className: this._getClassName(),
             attrs: {
                 'data-year': year,
                 'data-month': month,
-                'data-date': date
+                'data-date': date,
+                'title': `${year}-${month}-${date}`,
             }
         });
     }

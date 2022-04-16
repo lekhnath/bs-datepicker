@@ -1,14 +1,26 @@
-import { isDateBigger, isDateSmaller } from "./utils";
+import { isDateBigger, isDateSmaller, getLeadingZeroNum, copyDate } from "./utils";
 
 function sum(list) {
-    return list.reduce((a, b) => a + b, 0);
+    return (list || []).reduce((a, b) => a + b, 0);
 }
 
 export function daysInMonth(year, month) {
+    [year, month] = fixYearAndMonth(year, month);
     return bsCalendarData[year.toString()][month - 1];
 }
 
+function dateFromDate(date) {
+    let y = date.getFullYear();
+    let m = getLeadingZeroNum(date.getMonth() + 1);
+    let d = getLeadingZeroNum(date.getDate());
+
+    return new Date(`${y}-${m}-${d}T00:00:00`);
+}
+
 export function ad2bs(date) {
+
+    date = dateFromDate(date);
+
     const minDate = minADDate(), maxDate = maxADDate();
 
     if (isDateSmaller(date, minDate) || isDateBigger(date, maxDate)) {
@@ -41,45 +53,98 @@ export function ad2bs(date) {
         }
     }
 
-    return { year: bs_year, month: bs_month, date: bs_day };
+    let result = {
+        year: bs_year, 
+        month: bs_month, 
+        date: bs_day,
+        fullMonth: getLeadingZeroNum(bs_month),
+        fullDate: getLeadingZeroNum(bs_day),
+    }
+
+    return result;
 }
 
-export function bs2ad(bsYear, bsMonth, bsDay) {
+export function bs2ad(bsYear, bsMonth, bsDate) {
 
-    if(bsMonth < 1 || bsMonth > 12) {
-        throw new Error(`Invalid BS date: ${bsYear}-${bsMonth}-${bsDay}`);
+    let [year, month, date] = fixBsDate(bsYear, bsMonth, bsDate);
+
+    if(month < 1 || month > 12) {
+        throw new Error(`Invalid BS date: ${bsYear}-${bsMonth}-${bsDate}`);
     }
 
     const initialTimestamp = AD_DATE_START.getTime();
     let days_since_begining = 0;
     let timestamp;
 
-    for (let year = bsDateStart[0]; year < bsYear; year++) {
-        days_since_begining += sum(bsCalendarData[year.toString()]);
+    for (let y = bsDateStart[0]; y < year; y++) {
+        days_since_begining += sum(bsCalendarData[y.toString()]);
     }
 
     days_since_begining += sum(
-        bsCalendarData[bsYear.toString()].slice(0, bsMonth - 1)
+        (bsCalendarData[year.toString()] || []).slice(0, month - 1)
     )
 
-    days_since_begining += bsDay;
+    days_since_begining += date;
     
     timestamp = initialTimestamp + (days_since_begining * 86400 * 1000);
 
-    return new Date(timestamp);
+    return dateFromDate(new Date(timestamp));
 }
 
-function minADDate() {
+function fixYearAndMonth(year, month) {
+    let monthSign;
+    let yearFactor;
+
+    if(month <= 0) {
+        yearFactor = Math.ceil((Math.abs(month) + 1) / 12);
+        monthSign = -1;
+        month = (month + (12 * yearFactor));
+    } else {
+        monthSign = 1;
+        yearFactor = Math.floor((month - 1) / 12);
+        month = ((month - 1) % 12) + 1;
+    }
+    
+    if (month === 0) {
+        month = 12;
+        yearFactor += 1;
+    }
+
+    if(monthSign == 1) {
+        year += yearFactor;
+    } else {
+        year -= yearFactor;
+    }
+
+    return [year, month];
+}
+
+function fixBsDate(year, month, date) {
+    [year, month] = fixYearAndMonth(year, month);
+
+    let mashanta = daysInMonth(year, month);
+
+    if(date > mashanta) {
+        return fixBsDate(year, month + 1, date - mashanta);
+    } else if( date <= 0 ) {
+        let mashanta = daysInMonth(year, month - 1);
+        return fixBsDate(year, month - 1, mashanta - Math.abs(date));
+    }
+
+    return [year, month, date];
+}
+
+export function minADDate() {
     return AD_DATE_START;
 }
 
-function maxADDate() {
+export function maxADDate() {
     let year = Number(Object.keys(bsCalendarData).pop());
     let month = 12;
     return bs2ad(year, month, daysInMonth(year, month));
 }
 
-const AD_DATE_START = new Date(1933, 3, 12, 0, 0, 0); // April 12, 1933
+const AD_DATE_START = new Date("1933-04-12"); // April 12, 1933
 const bsDateStart = [1990, 1, 1];
 const bsCalendarData = {
     "1990": [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],

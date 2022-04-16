@@ -24,7 +24,7 @@ import consts from './consts';
 
 import './datepickerVars.scss';
 import './datepicker.scss';
-import { ad2bs, bs2ad, daysInMonth } from './convertDate';
+import { ad2bs, bs2ad, daysInMonth, minADDate, maxADDate } from './convertDate';
 
 let $body = '',
     $datepickersContainer = '',
@@ -139,6 +139,21 @@ export default class Datepicker {
 
         if (treatAsInline) {
             this._createComponents();
+        }
+
+        this._setDefaultMinAndMaxDate();
+    }
+
+    _setDefaultMinAndMaxDate() {
+        const defaultMinDate = minADDate();
+        const defaultMaxDate = maxADDate();
+        
+        if(!this.opts.minDate || isDateSmaller(defaultMinDate)) {
+            this.opts.minDate = defaultMinDate;
+        }
+
+        if(!this.opts.maxDate || isDateBigger(defaultMaxDate)) {
+            this.opts.maxDate = defaultMaxDate;
         }
     }
 
@@ -388,12 +403,11 @@ export default class Datepicker {
 
             // Date of month
             d: parsedDateBS.date,
-            dd: parsedDateBS.date,
-            // dd: parsedDate.fullDate,
+            dd: parsedDateBS.fullDate,
 
             // Months
             M: parsedDateBS.month,
-            M: parsedDateBS.month,
+            MM: parsedDateBS.fullMonth,
             MMM: locale.monthsShort[parsedDateBS.month - 1],
             MMMM: locale.months[parsedDateBS.month -1],
             // MM: parsedDate.fullMonth,
@@ -447,8 +461,6 @@ export default class Datepicker {
     prev = () => {
         let {year, month} = this.parsedViewDate;
 
-        console.log('next', year, month - 1);
-        
         switch (this.currentView) {
             case consts.days:
 

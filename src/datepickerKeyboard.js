@@ -1,5 +1,6 @@
 import consts from './consts';
-import {getParsedDate, getDaysCount} from './utils';
+import { bs2ad, ad2bs, daysInMonth } from './convertDate';
+import {getParsedDate, getDaysCount, copyDate} from './utils';
 
 export default class DatepickerKeyboard {
     pressedKeys = new Set();
@@ -47,16 +48,23 @@ export default class DatepickerKeyboard {
         let {focusDate, currentView, selectedDates, parsedViewDate: {year, month}} = this.dp;
         let potentialFocused  = focusDate || selectedDates[selectedDates.length - 1];
 
+
+        const todayBSDate = ad2bs(new Date(2022, 3, 16)).date;
+
         if (!potentialFocused) {
             switch (currentView) {
                 case consts.days:
-                    potentialFocused = new Date(year, month, new Date().getDate());
+                    // potentialFocused = new Date(year, month, new Date().getDate());
+                    potentialFocused = bs2ad(year, month, todayBSDate);
+
                     break;
                 case consts.months:
-                    potentialFocused = new Date(year, month, 1);
+                    // potentialFocused = new Date(year, month, 1);
+                    potentialFocused = bs2ad(year, month, 1);
                     break;
                 case consts.years:
-                    potentialFocused = new Date(year, 0, 1);
+                    // potentialFocused = new Date(year, 0, 1);
+                    potentialFocused = bs2ad(year, 1, 1);
                     break;
             }
         }
@@ -68,7 +76,8 @@ export default class DatepickerKeyboard {
         let initialFocusDate = this.getInitialFocusDate(),
             {currentView} = this.dp,
             {days, months, years} = consts,
-            parsedFocusDate = getParsedDate(initialFocusDate),
+            // parsedFocusDate = getParsedDate(initialFocusDate),
+            parsedFocusDate = ad2bs(initialFocusDate),
             y = parsedFocusDate.year,
             m = parsedFocusDate.month,
             d = parsedFocusDate.date;
@@ -94,9 +103,10 @@ export default class DatepickerKeyboard {
                 currentView === months ? (m += 3) : '';
                 currentView === years ? (y += 4) : '';
                 break;
-        }
-
-        let newFocusedDate = this.dp.getClampedDate(new Date(y, m, d));
+            }
+            
+        //let newFocusedDate = this.dp.getClampedDate(new Date(y, m, d));
+        let newFocusedDate = this.dp.getClampedDate(copyDate(bs2ad(y, m, d)));
         this.dp.setFocusDate(newFocusedDate, {viewDateTransition: true});
     }
 
@@ -110,19 +120,22 @@ export default class DatepickerKeyboard {
 
     handleHotKey = (combination) => {
         let fn = this.hotKeys.get(combination),
-            dateParts = getParsedDate(this.getInitialFocusDate());
+            dateParts = ad2bs(this.getInitialFocusDate());
 
         fn(dateParts, this.dp);
 
         let {year, month, date} = dateParts;
 
-        let totalDaysInNextMonth = getDaysCount(new Date(year, month));
+        // let totalDaysInNextMonth = getDaysCount(new Date(year, month));
+
+        let totalDaysInNextMonth = daysInMonth(year, month);
 
         if (totalDaysInNextMonth < date) {
             date = totalDaysInNextMonth;
         }
 
-        let newFocusedDate = this.dp.getClampedDate(new Date(year, month, date));
+        // let newFocusedDate = this.dp.getClampedDate(new Date(year, month, date));
+        let newFocusedDate = this.dp.getClampedDate(bs2ad(year, month, date));
 
         this.dp.setFocusDate(newFocusedDate, {viewDateTransition: true});
     }

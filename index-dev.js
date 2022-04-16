@@ -1,7 +1,7 @@
 /* eslint-disable */
 
 import Datepicker from 'datepicker';
-import {closest} from './src/utils';
+import {closest, getWordBoundaryRegExp} from './src/utils';
 import en from 'locale/en';
 import ne from 'locale/ne';
 import {createPopper} from '@popperjs/core';
@@ -19,6 +19,11 @@ window.Datepicker = Datepicker;
 import {ad2bs, bs2ad} from './src/convertDate';
 
 // console.log('AD -> BS', ad2bs(new Date(1992, 4, 30)));
+// console.log('AD -> BS', ad2bs(new Date()));
+// console.log('AD -> BS', ad2bs(new Date(2022, 3, 14)));
+// console.log('AD -> BS', ad2bs(new Date("2022-04-14")));
+// console.log('AD -> BS', ad2bs(new Date(2022, 3, 15)));
+// console.log('AD -> BS', ad2bs(new Date("2022-04-15")));
 // console.log('AD -> BS', ad2bs(new Date(1990, 2, 25)));
 // console.log('AD -> BS', ad2bs(new Date(2022, 3, 14)));
 // console.log('AD -> BS', ad2bs(new Date(2022, 3, 15)));
@@ -26,10 +31,13 @@ import {ad2bs, bs2ad} from './src/convertDate';
 // console.log('AD -> BS', ad2bs(new Date(1933, 3, 13)));
 // console.log('AD -> BS', ad2bs(new Date(1933, 3, 14)));
 // console.log('AD -> BS', ad2bs(new Date()));
-console.log('Info', new Date(1992, 4, 30));
-console.log('BS -> AD', bs2ad(2049, 2, 17));
+// console.log('Info', new Date(1992, 4, 30));
+// console.log('BS -> AD', bs2ad(2049, 2, 17));
 // console.log('BS -> AD', bs2ad(2046, 12, 12));
 // console.log('BS -> AD', bs2ad(2079, 1, 2));
+// console.log('BS -> AD', bs2ad(2079, 1, 1));
+
+// console.log(Datepicker.replacer("2049-12-12", getWordBoundaryRegExp('yyyy-mm-dd')));
 
 let opts = {
     locale: ne,
@@ -47,7 +55,11 @@ let opts = {
     // position: 'right center',
     // position: manualPosition,
     // classes: '-anime-',
-    // selectedDates: [new Date()],
+    selectedDates: [
+        // new Date("1992-05-30"),
+        // new Date(1992, 4, 30),
+        new Date(),
+    ],
     onChangeView(view) {
         // console.log(dp1.getCell('2021-01-01', 'month'))
     },
@@ -55,17 +67,41 @@ let opts = {
 
     },
     multipleDates: false,
-    dateFormat(d) {
-        // console.log(d);
-        return d.toLocaleString();
-        // if (d.length > 3) {
-        //     return  'выбрано '
-        // }
-        // console.log('date format', d);
-        // return d.map(d => {
-        //     return d.toLocaleDateString();
-        // })
-    },
+
+    dateFormat: 'yyyy.MM.dd',
+
+    timepicker: true,
+    timeFormat: 'hh:mm AA',
+
+    bsMode: true,
+
+    buttons: [
+        {
+            content(dp) {
+                return dp.opts.bsMode
+                    ? 'Switch to Gregorian'
+                    : 'Switch to Bikram Samvat';
+            },
+
+            onClick(dp) {
+                dp.update({
+                    bsMode: !dp.opts.bsMode,
+                });
+            }
+        }
+    ],
+    
+    // dateFormat(d) {
+    //     // console.log(d);
+    //     // return d.toLocaleString();
+    //     // if (d.length > 3) {
+    //     //     return  'выбрано '
+    //     // }
+    //     // console.log('date format', d);
+    //     // return d.map(d => {
+    //     //     return d.toLocaleDateString();
+    //     // })
+    // },
     // onRenderCell({type}) {
     //     console.log('render', type);
     // },
@@ -144,7 +180,7 @@ window.dp1 = new Datepicker($input1, opts);
 $bntDestroy.addEventListener('click', dp1.destroy)
 
 
-let dates = [new Date(), new Date('2021-06-10'), new Date('2021-06-15')];
+let dates = [new Date(), new Date('1992-05-30'), new Date('2021-06-15')];
 let toggle = true;
 $btnUpdate.addEventListener('click', () => {
     dp1.update({
