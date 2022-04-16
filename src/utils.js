@@ -4,7 +4,7 @@
  * @param {Document|HTMLElement} [context=document]
  */
 import consts from './consts';
-import { ad2bs } from './convertDate';
+import { ad2bs, bs2ad } from './convertDate';
 
 export function getEl(el, context = document) {
     return typeof el === 'string'
@@ -21,7 +21,7 @@ export function getEl(el, context = document) {
  * @param {Object} [attrs]
  * @returns {HTMLElement}
  */
-export function createElement({tagName = 'div', className = '', innerHtml = '', id = '', attrs = {}} = {}) {
+export function createElement({ tagName = 'div', className = '', innerHtml = '', id = '', attrs = {} } = {}) {
     let $element = document.createElement(tagName);
     if (className) $element.classList.add(...className.split(' '));
     if (id) $element.id = id;
@@ -85,6 +85,7 @@ export function getDaysCount(date) {
 /**
  * Get detailed date object
  * @param {Date} date
+ * @param {Boolean} bsMode
  * @return {{
  *  date: number,
  *  hours: number,
@@ -98,11 +99,11 @@ export function getDaysCount(date) {
  *  fullMinutes: (string|*)
  * }}
  */
-export function getParsedDate(date) {
+export function getParsedDate(date, bsMode = false) {
     let hours = date.getHours(),
         hours12 = hours % 12 === 0 ? 12 : hours % 12;
 
-    return {
+    let result = {
         year: date.getFullYear(),
         month: date.getMonth(),
         fullMonth: (date.getMonth() + 1) < 10 ? '0' + (date.getMonth() + 1) : date.getMonth() + 1, // One based
@@ -114,8 +115,22 @@ export function getParsedDate(date) {
         hours12,
         fullHours12: getLeadingZeroNum(hours12),
         minutes: date.getMinutes(),
-        fullMinutes:  date.getMinutes() < 10 ? '0' + date.getMinutes() :  date.getMinutes()
+        fullMinutes: date.getMinutes() < 10 ? '0' + date.getMinutes() : date.getMinutes()
     };
+
+    if (bsMode === true) {
+        let bsDate = ad2bs(date);
+        
+        result = Object.assign({}, result, {
+            year: bsDate.year,
+            month: bsDate.month,
+            fullMonth: getLeadingZeroNum(bsDate.month),
+            date: bsDate.date,
+            fullDate: getLeadingZeroNum(bsDate.date),
+        });
+    }
+
+    return result;
 }
 
 /**
@@ -130,10 +145,11 @@ export function getLeadingZeroNum(num) {
 /**
  * Calculates current decade
  * @param {Date} date
+ * @param {Boolean} bsMode
  * @return {number[]} - array of two years, decade start - decade end
  */
-export function getDecade(date) {
-    let firstYear = Math.floor(ad2bs(date).year / 10) * 10;
+export function getDecade(date, bsMode = false) {
+    let firstYear = Math.floor(getParsedDate(date, bsMode).year / 10) * 10;
     return [firstYear, firstYear + 9];
 }
 
@@ -141,22 +157,34 @@ export function getDecade(date) {
  * Subtract days from date
  * @param {Date} date
  * @param {Number} days
+ * @param {Boolean} bsMode
  * @return {Date}
  */
-export function subDays(date, days) {
-    let {year, month, date: _date} = getParsedDate(date);
-    return new Date(year, month, _date - days);
+export function subDays(date, days, bsMode = false) {
+    let { year, month, date: _date } = getParsedDate(date, bsMode);
+    
+    if(bsMode === false) {
+        return new Date(year, month, _date - days);
+    }
+
+    return bs2ad(year, month, _date - days);
 }
 
 /**
  * Add days to date
  * @param {Date} date
  * @param {Number} days
+ * @param {Boolean} bsMode
  * @return {Date}
  */
-export function addDays(date, days) {
-    let {year, month, date: _date} = getParsedDate(date);
-    return new Date(year, month, _date + days);
+export function addDays(date, days, bsMode = false) {
+    let { year, month, date: _date } = getParsedDate(date, bsMode);
+    
+    if(bsMode === false) {
+        return new Date(year, month, _date + days);
+    } else {
+        return bs2ad(year, month, _date + days);
+    }
 }
 
 /**
@@ -215,12 +243,13 @@ export function removeClass(el, ...classes) {
  * @param {Date} date1
  * @param {Date} date2
  * @param {String} cellType - one of days|months|years
+ * @param {Boolean} bsMode
  * @return {boolean}
  */
-export function isSameDate(date1, date2, cellType = consts.days) {
+export function isSameDate(date1, date2, cellType = consts.days, bsMode = false) {
     if (!date1 || !date2) return false;
-    let d1 = getParsedDate(date1),
-        d2 = getParsedDate(date2),
+    let d1 = getParsedDate(date1, bsMode),
+        d2 = getParsedDate(date2, bsMode),
 
         conditions = {
             [consts.days]: d1.date === d2.date && d1.month === d2.month && d1.year === d2.year,
@@ -292,7 +321,7 @@ export function addEventListener(el, type, listener) {
  * @return {HTMLElement|Boolean}
  */
 export function closest(target, selector) {
-    if (!target || target === document ||  target instanceof DocumentFragment) return false;
+    if (!target || target === document || target instanceof DocumentFragment) return false;
 
     if (target.matches(selector)) {
         return target;

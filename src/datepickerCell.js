@@ -8,7 +8,7 @@ import {
     isDateBigger,
     isDateBetween,
 } from './utils';
-import { ad2bs } from './convertDate';
+import { ad2bs, bs2ad } from './convertDate';
 
 import './datepickerCell.scss';
 
@@ -58,7 +58,7 @@ export default class DatepickerCell {
     }
 
     _createElement() {
-        let {year, month, date} = ad2bs(this.date);
+        let {year, month, date} = getParsedDate(this.date, this.dp.bsMode);
 
         this.$cell = createElement({
             className: this._getClassName(),
@@ -72,10 +72,11 @@ export default class DatepickerCell {
     }
 
     _getClassName() {
+        let bsMode = this.dp.bsMode;
         let currentDate = new Date();
         let {selectOtherMonths, selectOtherYears} = this.opts;
         let {minDate, maxDate} = this.dp;
-        let {day} = getParsedDate(this.date);
+        let {day} = getParsedDate(this.date, bsMode);
         let isOutOfMinMaxRange = this._isOutOfMinMaxRange();
         let disabled = this.customData?.disabled;
 
@@ -83,9 +84,9 @@ export default class DatepickerCell {
             'air-datepicker-cell',
             `-${this.singleType}-`, // days -> day etc.'`
             {
-                '-current-': isSameDate(currentDate, this.date, this.type),
-                '-min-date-': minDate && isSameDate(minDate, this.date, this.type),
-                '-max-date-': maxDate && isSameDate(maxDate, this.date, this.type),
+                '-current-': isSameDate(currentDate, this.date, this.type, bsMode),
+                '-min-date-': minDate && isSameDate(minDate, this.date, this.type, bsMode),
+                '-max-date-': maxDate && isSameDate(maxDate, this.date, this.type, bsMode),
             }
         );
         let classNameType = '';
@@ -115,8 +116,8 @@ export default class DatepickerCell {
     }
 
     _getHtml() {
-        // let {year, month, date} = getParsedDate(this.date);
-        let {year, month, date} = ad2bs(this.date);
+        let bsMode = this.dp.bsMode;
+        let {year, month, date} = getParsedDate(this.date, bsMode);
         let {showOtherMonths, showOtherYears} = this.opts;
 
         if (this.customData?.html) {
@@ -127,28 +128,54 @@ export default class DatepickerCell {
             case consts.days:
                 return !showOtherMonths && this.isOtherMonth ? '' : date;
             case consts.months:
-                return this.dp.locale[this.opts.monthsField][month - 1];
+                return this.dp.locale[this.opts.monthsField][
+                    bsMode
+                        ? month - 1
+                        : month
+                ];
             case consts.years:
                 return !showOtherYears && this.isOtherDecade ? '' : year;
         }
     }
 
     _isOutOfMinMaxRange() {
-        let {minDate, maxDate} = this.dp;
+        let {minDate, maxDate, bsMode} = this.dp;
         let {type, date: cellDate} = this;
-        let {month, year, date} = getParsedDate(cellDate);
+        let {month, year, date} = getParsedDate(cellDate, bsMode);
         let isDay = type === consts.days;
         let isYear = type === consts.years;
 
         //Since in months cells date is set to the first day of month we should change it value to from min or max dates
         //to be able to mark cell as disabled correctly
         //Same goes to year cells
-        let cellMinDate = minDate
-            ? new Date(year, isYear ? minDate.getMonth() : month, isDay ? date : minDate.getDate())
-            : false;
-        let cellMaxDate = maxDate
-            ? new Date(year, isYear ? maxDate.getMonth() : month, isDay ? date : maxDate.getDate())
-            : false;
+
+        let cellMinDate, cellMaxDate;
+
+        if(bsMode) {
+            let minDateBs = minDate && ad2bs(minDate);
+            let maxDateBs = maxDate && ad2bs(maxDate);
+            cellMinDate = minDate
+                ? bs2ad(
+                    year, 
+                    isYear ? minDateBs.month : month, 
+                    isDay ? date : minDateBs.date
+                )
+                : false;
+            cellMaxDate = maxDate
+                ? bs2ad(
+                    year, 
+                    isYear ? maxDateBs.month : month, 
+                    isDay ? date : maxDateBs.date
+                )
+                : false;
+        } else {
+            cellMinDate = minDate
+                ? new Date(year, isYear ? minDate.getMonth() : month, isDay ? date : minDate.getDate())
+                : false;
+            cellMaxDate = maxDate
+                ? new Date(year, isYear ? maxDate.getMonth() : month, isDay ? date : maxDate.getDate())
+                : false;
+        }
 
         if (minDate && maxDate) {
             return isDateSmaller(cellMinDate, minDate) || isDateBigger(cellMaxDate, maxDate);
@@ -188,11 +215,11 @@ export default class DatepickerCell {
     }
 
     _handleRangeStatus() {
-        let {rangeDateFrom, rangeDateTo} = this.dp;
+        let {rangeDateFrom, rangeDateTo, bsMode} = this.dp;
         let classes = classNames({
             '-in-range-': rangeDateFrom && rangeDateTo && isDateBetween(this.date, rangeDateFrom, rangeDateTo),
-            '-range-from-': rangeDateFrom && isSameDate(this.date, rangeDateFrom, this.type),
-            '-range-to-': rangeDateTo && isSameDate(this.date, rangeDateTo, this.type)
+            '-range-from-': rangeDateFrom && isSameDate(this.date, rangeDateFrom, this.type, bsMode),
+            '-range-to-': rangeDateTo && isSameDate(this.date, rangeDateTo, this.type, bsMode)
         });
 
         this.$cell.classList.remove('-range-from-', '-range-to-', '-in-range-');
@@ -212,7 +239,7 @@ export default class DatepickerCell {
     }
 
     _handleInitialFocusStatus() {
-        let datesAreSame = isSameDate(this.dp.focusDate, this.date, this.type);
+        let datesAreSame = isSameDate(this.dp.focusDate, this.date, this.type, this.dp.bsMode);
 
         if (datesAreSame) {
             this.focus();
@@ -248,7 +275,7 @@ export default class DatepickerCell {
             return;
         }
 
-        let datesAreSame = isSameDate(date, this.date, this.type);
+        let datesAreSame = isSameDate(date, this.date, this.type, this.dp.bsMode);
 
         if (datesAreSame) {
             this.focus();

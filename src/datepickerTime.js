@@ -129,18 +129,19 @@ export default class DatepickerTime {
         this.setMinMaxTimeFromOptions();
 
         if (date) {
-            let {minDate, maxDate} = this.dp;
-            if (minDate && isSameDate(date, minDate)) {
+            let {minDate, maxDate, bsMode} = this.dp;
+            if (minDate && isSameDate(date, minDate, consts.days, bsMode)) {
                 this.setMinTimeFromMinDate(minDate);
             }
-            if (maxDate && isSameDate(date, maxDate)) {
+            if (maxDate && isSameDate(date, maxDate, consts.days, bsMode)) {
                 this.setMaxTimeFromMaxDate(maxDate);
             }
         }
     }
 
     setCurrentTime(date) {
-        let {hours, minutes} = date ? getParsedDate(date) : this;
+        let bsMode = this.dp.bsMode;
+        let {hours, minutes} = date ? getParsedDate(date, bsMode) : this;
 
         this.hours = clamp(hours, this.minHours, this.maxHours);
         this.minutes = clamp(minutes, this.minMinutes, this.maxMinutes);
@@ -189,10 +190,11 @@ export default class DatepickerTime {
      */
     getDayPeriod(date, ampm) {
         let _date = date,
-            hours = Number(date);
+            hours = Number(date),
+            bsMode = this.dp.bsMode;
 
         if (date instanceof Date) {
-            _date = getParsedDate(date);
+            _date = getParsedDate(date, bsMode);
             hours = Number(_date.hours);
         }
 

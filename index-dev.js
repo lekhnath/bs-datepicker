@@ -1,10 +1,10 @@
 /* eslint-disable */
 
 import Datepicker from 'datepicker';
-import {closest, getWordBoundaryRegExp} from './src/utils';
+import { closest, getWordBoundaryRegExp } from './src/utils';
 import en from 'locale/en';
 import ne from 'locale/ne';
-import {createPopper} from '@popperjs/core';
+import { createPopper } from '@popperjs/core';
 let $input1 = document.querySelector('#dp1');
 let $input2 = document.querySelector('#dp2');
 let $bntDestroy = document.querySelector('#destroy');
@@ -16,7 +16,7 @@ let mDate = new Date();
 
 window.Datepicker = Datepicker;
 
-import {ad2bs, bs2ad} from './src/convertDate';
+import { ad2bs, bs2ad } from './src/convertDate';
 
 // console.log('AD -> BS', ad2bs(new Date(1992, 4, 30)));
 // console.log('AD -> BS', ad2bs(new Date()));
@@ -58,12 +58,13 @@ let opts = {
     selectedDates: [
         // new Date("1992-05-30"),
         // new Date(1992, 4, 30),
-        new Date(),
+        // new Date("1992-05-30T13:30:00"),
+        new Date("1990-03-25T16:30:00"),
     ],
     onChangeView(view) {
         // console.log(dp1.getCell('2021-01-01', 'month'))
     },
-    onSelect({date, formattedDate, datepicker}) {
+    onSelect({ date, formattedDate, datepicker }) {
 
     },
     multipleDates: false,
@@ -79,18 +80,27 @@ let opts = {
         {
             content(dp) {
                 return dp.opts.bsMode
-                    ? 'Switch to Gregorian'
-                    : 'Switch to Bikram Samvat';
+                    ? 'Use Gregorian Calendar'
+                    : 'Use Bikram Samvat';
             },
 
             onClick(dp) {
+                const bsMode = !dp.opts.bsMode;
+
                 dp.update({
                     bsMode: !dp.opts.bsMode,
+                    locale: bsMode ? ne : en,
                 });
+
+                const selected = [...dp.selectedDates].pop();
+
+                if(selected) {
+                    dp.setViewDate(selected);
+                }
             }
         }
     ],
-    
+
     // dateFormat(d) {
     //     // console.log(d);
     //     // return d.toLocaleString();
@@ -108,7 +118,7 @@ let opts = {
     // visible: true
 }
 
-function manualPosition({$datepicker, $target, $pointer, done}) {
+function manualPosition({ $datepicker, $target, $pointer, done }) {
     let coords = $target.getBoundingClientRect(),
         dpHeight = $datepicker.clientHeight,
         dpWidth = $datepicker.clientWidth;
@@ -123,7 +133,7 @@ function manualPosition({$datepicker, $target, $pointer, done}) {
 
 }
 
-function customPosition({$datepicker, $target, $pointer, isViewChange, done}){
+function customPosition({ $datepicker, $target, $pointer, isViewChange, done }) {
     let popper = createPopper($target, $datepicker, {
         placement: 'bottom',
         onFirstUpdate: state => {
@@ -133,12 +143,12 @@ function customPosition({$datepicker, $target, $pointer, isViewChange, done}){
 
             if (!isViewChange) {
 
-            anime({
-                targets: $datepicker,
-                opacity: [0, 1],
-                rotateX: [-90, 0],
-                easing: 'spring(1.3, 80, 5, 0)',
-            })
+                anime({
+                    targets: $datepicker,
+                    opacity: [0, 1],
+                    rotateX: [-90, 0],
+                    easing: 'spring(1.3, 80, 5, 0)',
+                })
             }
         },
         modifiers: [
@@ -192,14 +202,14 @@ $btnUpdate.addEventListener('click', () => {
         // maxDate: new Date('2021-06-27'),
         locale: en,
         buttons: ['today'],
-        selectedDates: dates[Math.floor(Math.random() * dates.length -1)],
+        selectedDates: dates[Math.floor(Math.random() * dates.length - 1)],
         timepicker: !dp1.opts.timepicker,
     })
     toggle = !toggle;
 })
 
 $btnAction.addEventListener('click', () => {
-    dp1.selectDate(new Date(), {silent: true});
+    dp1.selectDate(new Date(), { silent: true });
 });
 
 if (module.hot) {

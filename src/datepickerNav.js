@@ -86,12 +86,12 @@ export default class DatepickerNav {
 
     handleNavStatus() {
         let {disableNavWhenOutOfRange} = this.opts;
-        let {minDate, maxDate} = this.dp;
+        let {minDate, maxDate, bsMode} = this.dp;
         if (!(minDate || maxDate) || !disableNavWhenOutOfRange) return;
 
         let {year, month} = this.dp.parsedViewDate;
-        let minDateParsed = minDate ? getParsedDate(minDate) : false;
-        let maxDateParsed = maxDate ? getParsedDate(maxDate) : false;
+        let minDateParsed = minDate ? getParsedDate(minDate, bsMode) : false;
+        let maxDateParsed = maxDate ? getParsedDate(maxDate, bsMode) : false;
 
         switch (this.dp.currentView) {
             case consts.days:
@@ -111,7 +111,7 @@ export default class DatepickerNav {
                 }
                 break;
             case consts.years: {
-                let decade = getDecade(this.dp.viewDate);
+                let decade = getDecade(this.dp.viewDate, bsMode);
                 if (minDate && minDateParsed.year >= decade[0]) {
                     this._disableNav('prev');
                 }

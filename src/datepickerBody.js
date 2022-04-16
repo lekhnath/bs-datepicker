@@ -16,10 +16,10 @@ import {
 import DatepickerCell from './datepickerCell';
 
 import './datepickerBody.scss';
-import { ad2bs, bs2ad, daysInMonth } from './convertDate';
+import { ad2bs, bs2ad, daysInMonth, minBSDate, maxBSDate } from './convertDate';
 
 let templates = {
-    [consts.days]:'' +
+    [consts.days]: '' +
         '<div class="air-datepicker-body--day-names"></div>' +
         `<div class="air-datepicker-body--cells -${consts.days}-"></div>`,
     [consts.months]: `<div class="air-datepicker-body--cells -${consts.months}-"></div>`,
@@ -27,7 +27,7 @@ let templates = {
 };
 
 export default class DatepickerBody {
-    constructor({dp, type, opts}) {
+    constructor({ dp, type, opts }) {
         this.dp = dp;
         this.type = type;
         this.opts = opts;
@@ -50,7 +50,7 @@ export default class DatepickerBody {
     }
 
     _bindEvents() {
-        let {range, dynamicRange} = this.opts;
+        let { range, dynamicRange } = this.opts;
 
         addEventListener(this.$el, 'mouseover', this.onMouseOverCell);
         addEventListener(this.$el, 'mouseout', this.onMouseOutCell);
@@ -102,34 +102,65 @@ export default class DatepickerBody {
 
     _getDaysCells() {
 
-        let {viewDate, locale: {firstDay}} = this.dp;
-        let {year: bsYear, month: bsMonth} = ad2bs(viewDate);
+        let { viewDate, bsMode, locale: { firstDay } } = this.dp;
+        let { year, month } = getParsedDate(viewDate, bsMode);
+        let totalMonthDays, firstMonthDay, lastMonthDay;
+
+        if (bsMode) {
+            totalMonthDays = daysInMonth(year, month);
+            firstMonthDay = bs2ad(year, month, 1);
+            lastMonthDay = bs2ad(year, month, totalMonthDays);
+        } else {
+            totalMonthDays = getDaysCount(viewDate);
+            firstMonthDay = new Date(year, month, 1);
+            lastMonthDay = new Date(year, month, totalMonthDays);
+        }
 
         let
-            totalMonthDays = daysInMonth(bsYear, bsMonth),
-            firstMonthDay = bs2ad(bsYear, bsMonth, 1),
-            lastMonthDay = bs2ad(bsYear, bsMonth, totalMonthDays),
             daysFromPrevMonth = firstMonthDay.getDay() - firstDay,
             daysFromNextMonth = 6 - lastMonthDay.getDay() + firstDay;
 
         daysFromPrevMonth = daysFromPrevMonth < 0 ? daysFromPrevMonth + 7 : daysFromPrevMonth;
         daysFromNextMonth = daysFromNextMonth > 6 ? daysFromNextMonth - 7 : daysFromNextMonth;
 
-        let firstRenderDate = subDays(firstMonthDay, daysFromPrevMonth),
-            totalRenderDays = totalMonthDays + daysFromPrevMonth + daysFromNextMonth,
-            firstRenderDayDate = firstRenderDate.getDate(),
-            {year:renderYear, month: renderMonth} = getParsedDate(firstRenderDate),
-            i = 0;
+        let firstRenderDate = subDays(firstMonthDay, daysFromPrevMonth, bsMode);
+        let firstRenderDayDate;
+
+
+        if (bsMode) {
+            firstRenderDayDate = ad2bs(firstRenderDate).date;
+        } else {
+            firstRenderDayDate = firstRenderDate.getDate();
+        }
+
+        let
+            totalRenderDays = (
+                totalMonthDays + daysFromPrevMonth + daysFromNextMonth
+            );
+        let
+            {
+                year: renderYear,
+                month: renderMonth
+            } = getParsedDate(firstRenderDate, bsMode);
+
+        let i = 0;
 
         while (i < totalRenderDays) {
-            let date = new Date(renderYear, renderMonth, firstRenderDayDate + i);
+            let date;
+
+            if (bsMode) {
+                date = bs2ad(renderYear, renderMonth, firstRenderDayDate + i);
+            } else {
+                date = new Date(renderYear, renderMonth, firstRenderDayDate + i);
+            }
+
             this._generateCell(date);
             i++;
         }
     }
 
     _generateCell(date) {
-        let {type, dp, opts} = this;
+        let { type, dp, opts } = this;
         let cell = new DatepickerCell({
             type,
             dp,
@@ -149,29 +180,55 @@ export default class DatepickerBody {
 
     _generateMonthCells() {
         let totalMonths = 12,
-            {year} = this.dp.parsedViewDate,
-            currentMonth = 1;
+            { year } = this.dp.parsedViewDate,
+            bsMode = this.dp.bsMode,
+            currentMonth = 0;
 
-        while (currentMonth <= totalMonths) {
-            this.cells.push(this._generateCell(bs2ad(year, currentMonth, 1)));
+        while (currentMonth < totalMonths) {
+
+            if(bsMode) {
+                if(year < minBSDate()[0] || year > maxBSDate()[0]) {
+                    currentMonth++;
+                    continue;
+                }
+            }
+            
+            this.cells.push(this._generateCell(
+                bsMode
+                    ? bs2ad(year, currentMonth + 1, 1)
+                    : new Date(year, currentMonth, 1)
+            ));
             currentMonth++;
         }
     }
 
     _generateYearCells() {
-        let decade = getDecade(this.dp.viewDate),
+        let bsMode = this.dp.bsMode,
+            decade = getDecade(this.dp.viewDate, bsMode),
             firstYear = decade[0] - 1,
             lastYear = decade[1] + 1,
             year = firstYear;
-
+        
         while (year <= lastYear) {
-            this.cells.push(this._generateCell(bs2ad(year, 1, 1)));
+
+            if(bsMode) {
+                if(year < minBSDate()[0] || year > maxBSDate()[0]) {
+                    year++;
+                    continue;
+                }
+            }
+            
+            this.cells.push(this._generateCell(
+                bsMode
+                    ? bs2ad(year, 1, 1)
+                    : new Date(year, 1, 1)
+            ));
             year++;
         }
     }
 
     renderDayNames() {
-        this.$names.innerHTML =  this._getDayNamesHtml();
+        this.$names.innerHTML = this._getDayNamesHtml();
     }
 
     _generateCells() {
@@ -255,13 +312,14 @@ export default class DatepickerBody {
     onMouseDown = (e) => {
         this.pressed = true;
 
+        let bsMode = this.dp.bsMode;
         let $cell = closest(e.target, '.air-datepicker-cell'),
             cell = $cell && $cell.adpCell;
 
-        if (isSameDate(cell.date, this.dp.rangeDateFrom)) {
+        if (isSameDate(cell.date, this.dp.rangeDateFrom, consts.days, bsMode)) {
             this.rangeFromFocused = true;
         }
-        if (isSameDate(cell.date, this.dp.rangeDateTo)) {
+        if (isSameDate(cell.date, this.dp.rangeDateTo, consts.days, bsMode)) {
             this.rangeToFocused = true;
         }
     }
@@ -272,17 +330,17 @@ export default class DatepickerBody {
 
         let $cell = closest(e.target, '.air-datepicker-cell'),
             cell = $cell && $cell.adpCell,
-            {selectedDates, rangeDateTo, rangeDateFrom} = this.dp;
+            { selectedDates, rangeDateTo, rangeDateFrom, bsMode } = this.dp;
 
         if (!cell || cell.isDisabled) return;
 
-        let {date} = cell;
+        let { date } = cell;
 
         // Allow user to change selected range
         if (selectedDates.length === 2) {
             // Add hours and minute to new selected date, to update time sliders properly
             if (this.rangeFromFocused && !isDateBigger(date, rangeDateTo)) {
-                let {hours, minutes} = getParsedDate(rangeDateFrom);
+                let { hours, minutes } = getParsedDate(rangeDateFrom, bsMode);
                 date.setHours(hours);
                 date.setMinutes(minutes);
 
@@ -290,7 +348,7 @@ export default class DatepickerBody {
                 this.dp.replaceDate(rangeDateFrom, date);
             }
             if (this.rangeToFocused && !isDateSmaller(date, rangeDateFrom)) {
-                let {hours, minutes} = getParsedDate(rangeDateTo);
+                let { hours, minutes } = getParsedDate(rangeDateTo, bsMode);
                 date.setHours(hours);
                 date.setMinutes(minutes);
 
@@ -309,19 +367,20 @@ export default class DatepickerBody {
     onChangeViewDate = (date, oldViewDate) => {
         // Handle only visible views
         if (!this.isVisible) return;
+        let bsMode = this.dp.bsMode;
 
-        let decade1 = getDecade(date),
-            decade2 = getDecade(oldViewDate);
+        let decade1 = getDecade(date, bsMode),
+            decade2 = getDecade(oldViewDate, bsMode);
 
         // Prevent unnecessary cell rendering when going up or down to next view
         switch (this.dp.currentView) {
             case (consts.days):
-                if (isSameDate(date, oldViewDate, consts.months)) {
+                if (isSameDate(date, oldViewDate, consts.months, bsMode)) {
                     return;
                 }
                 break;
             case (consts.months):
-                if (isSameDate(date, oldViewDate, consts.years)) {
+                if (isSameDate(date, oldViewDate, consts.years, bsMode)) {
                     return;
                 }
                 break;
@@ -331,6 +390,7 @@ export default class DatepickerBody {
                 }
                 break;
         }
+
 
         this.render();
     }

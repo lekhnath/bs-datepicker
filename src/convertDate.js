@@ -24,7 +24,7 @@ export function ad2bs(date) {
     const minDate = minADDate(), maxDate = maxADDate();
 
     if (isDateSmaller(date, minDate) || isDateBigger(date, maxDate)) {
-        throw new Error('Date out of conversion range: ' + date.toISOString());
+        throw new Error('Date out of conversion range: ' + date.toDateString());
     }
 
     let days_since_begining = Math.floor((date.getTime() - AD_DATE_START.getTime()) / (86400 * 1000)) + 1;
@@ -142,6 +142,18 @@ export function maxADDate() {
     let year = Number(Object.keys(bsCalendarData).pop());
     let month = 12;
     return bs2ad(year, month, daysInMonth(year, month));
+}
+
+export function minBSDate() {
+    return bsDateStart;
+}
+
+export function maxBSDate() {
+    let year = Number(Object.keys(bsCalendarData).pop());
+    let month = 12;
+    let date = daysInMonth(year, month);
+
+    return [year, month, date];
 }
 
 const AD_DATE_START = new Date("1933-04-12"); // April 12, 1933

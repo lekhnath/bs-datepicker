@@ -1,23 +1,23 @@
 import consts from './consts';
 import { bs2ad, ad2bs, daysInMonth } from './convertDate';
-import {getParsedDate, getDaysCount, copyDate} from './utils';
+import { getParsedDate, getDaysCount, copyDate } from './utils';
 
 export default class DatepickerKeyboard {
     pressedKeys = new Set();
-    
+
     hotKeys = new Map(
         [
-            [[['Control', 'ArrowRight'], ['Control', 'ArrowUp']], dateParts =>  dateParts.month++],
-            [[['Control', 'ArrowLeft'], ['Control', 'ArrowDown']], dateParts =>  dateParts.month--],
-            [[['Shift', 'ArrowRight'], ['Shift', 'ArrowUp']], dateParts =>  dateParts.year++],
-            [[['Shift', 'ArrowLeft'], ['Shift', 'ArrowDown']], dateParts =>  dateParts.year--],
-            [[['Alt', 'ArrowRight'], ['Alt', 'ArrowUp']], dateParts =>  dateParts.year += 10],
-            [[['Alt', 'ArrowLeft'], ['Alt', 'ArrowDown']], dateParts =>  dateParts.year -= 10],
-            [['Control', 'Shift', 'ArrowUp'], (dateParts, dp) =>  dp.up()],
+            [[['Control', 'ArrowRight'], ['Control', 'ArrowUp']], dateParts => dateParts.month++],
+            [[['Control', 'ArrowLeft'], ['Control', 'ArrowDown']], dateParts => dateParts.month--],
+            [[['Shift', 'ArrowRight'], ['Shift', 'ArrowUp']], dateParts => dateParts.year++],
+            [[['Shift', 'ArrowLeft'], ['Shift', 'ArrowDown']], dateParts => dateParts.year--],
+            [[['Alt', 'ArrowRight'], ['Alt', 'ArrowUp']], dateParts => dateParts.year += 10],
+            [[['Alt', 'ArrowLeft'], ['Alt', 'ArrowDown']], dateParts => dateParts.year -= 10],
+            [['Control', 'Shift', 'ArrowUp'], (dateParts, dp) => dp.up()],
         ]
     )
 
-    constructor({dp, opts}) {
+    constructor({ dp, opts }) {
         this.dp = dp;
         this.opts = opts;
 
@@ -29,42 +29,52 @@ export default class DatepickerKeyboard {
     }
 
     bindKeyboardEvents() {
-        let {$el} = this.dp;
+        let { $el } = this.dp;
 
         $el.addEventListener('keydown', this.onKeyDown);
         $el.addEventListener('keyup', this.onKeyUp);
     }
 
     destroy() {
-        let {$el} = this.dp;
+        let { $el } = this.dp;
 
         $el.removeEventListener('keydown', this.onKeyDown);
         $el.removeEventListener('keyup', this.onKeyUp);
         this.hotKeys = null;
         this.pressedKeys = null;
     }
-    
+
     getInitialFocusDate() {
-        let {focusDate, currentView, selectedDates, parsedViewDate: {year, month}} = this.dp;
-        let potentialFocused  = focusDate || selectedDates[selectedDates.length - 1];
+        let { bsMode, focusDate, currentView, selectedDates, parsedViewDate: { year, month } } = this.dp;
+        let potentialFocused = focusDate || selectedDates[selectedDates.length - 1];
 
-
-        const todayBSDate = ad2bs(new Date(2022, 3, 16)).date;
-
+        
         if (!potentialFocused) {
             switch (currentView) {
                 case consts.days:
-                    // potentialFocused = new Date(year, month, new Date().getDate());
-                    potentialFocused = bs2ad(year, month, todayBSDate);
+                    if (bsMode) {
+                        const todayBSDate = ad2bs(new Date()).date;
+                        potentialFocused = bs2ad(year, month, todayBSDate);
+                    } else {
+                        potentialFocused = new Date(year, month, new Date().getDate());
+                    }
 
                     break;
                 case consts.months:
-                    // potentialFocused = new Date(year, month, 1);
-                    potentialFocused = bs2ad(year, month, 1);
+                    if (bsMode) {
+                        potentialFocused = bs2ad(year, month, 1);
+                    } else {
+                        potentialFocused = new Date(year, month, 1);
+                    }
+
                     break;
                 case consts.years:
-                    // potentialFocused = new Date(year, 0, 1);
-                    potentialFocused = bs2ad(year, 1, 1);
+                    if (bsMode) {
+                        potentialFocused = bs2ad(year, 1, 1);
+                    } else {
+                        potentialFocused = new Date(year, 0, 1);
+                    }
+
                     break;
             }
         }
@@ -74,10 +84,9 @@ export default class DatepickerKeyboard {
 
     focusNextCell(keyName) {
         let initialFocusDate = this.getInitialFocusDate(),
-            {currentView} = this.dp,
-            {days, months, years} = consts,
-            // parsedFocusDate = getParsedDate(initialFocusDate),
-            parsedFocusDate = ad2bs(initialFocusDate),
+            { currentView, bsMode } = this.dp,
+            { days, months, years } = consts,
+            parsedFocusDate = getParsedDate(initialFocusDate, bsMode),
             y = parsedFocusDate.year,
             m = parsedFocusDate.month,
             d = parsedFocusDate.date;
@@ -103,11 +112,18 @@ export default class DatepickerKeyboard {
                 currentView === months ? (m += 3) : '';
                 currentView === years ? (y += 4) : '';
                 break;
-            }
-            
-        //let newFocusedDate = this.dp.getClampedDate(new Date(y, m, d));
-        let newFocusedDate = this.dp.getClampedDate(copyDate(bs2ad(y, m, d)));
-        this.dp.setFocusDate(newFocusedDate, {viewDateTransition: true});
+        }
+
+        let newFocusedDate;
+
+        if (bsMode) {
+            newFocusedDate = this.dp.getClampedDate(bs2ad(y, m, d));
+        } else {
+            newFocusedDate = this.dp.getClampedDate(new Date(y, m, d));
+        }
+
+        // console.log(newFocusedDate, ad2bs(newFocusedDate));
+        this.dp.setFocusDate(newFocusedDate, { viewDateTransition: true });
     }
 
     registerKey(keyName) {
@@ -119,25 +135,35 @@ export default class DatepickerKeyboard {
     }
 
     handleHotKey = (combination) => {
+        let bsMode = this.dp.bsMode;
         let fn = this.hotKeys.get(combination),
-            dateParts = ad2bs(this.getInitialFocusDate());
+            dateParts = getParsedDate(this.getInitialFocusDate(), bsMode);
 
         fn(dateParts, this.dp);
 
-        let {year, month, date} = dateParts;
-
-        // let totalDaysInNextMonth = getDaysCount(new Date(year, month));
-
-        let totalDaysInNextMonth = daysInMonth(year, month);
+        let { year, month, date } = dateParts;
+        
+        let totalDaysInNextMonth;
+        
+        if(bsMode) {
+            totalDaysInNextMonth  = daysInMonth(year, month);
+        } else {
+            totalDaysInNextMonth = getDaysCount(new Date(year, month));
+        }
 
         if (totalDaysInNextMonth < date) {
             date = totalDaysInNextMonth;
         }
 
-        // let newFocusedDate = this.dp.getClampedDate(new Date(year, month, date));
-        let newFocusedDate = this.dp.getClampedDate(bs2ad(year, month, date));
+        let newFocusedDate;
+        
+        if(bsMode) {
+            newFocusedDate = this.dp.getClampedDate(bs2ad(year, month, date));
+        } else {
+            newFocusedDate = this.dp.getClampedDate(new Date(year, month, date));
+        }
 
-        this.dp.setFocusDate(newFocusedDate, {viewDateTransition: true});
+        this.dp.setFocusDate(newFocusedDate, { viewDateTransition: true });
     }
 
     /**
@@ -170,8 +196,8 @@ export default class DatepickerKeyboard {
     }
 
     onKeyDown = (e) => {
-        let {key, which} = e;
-        let {dp, dp: {focusDate}, opts} = this;
+        let { key, which } = e;
+        let { dp, dp: { focusDate }, opts } = this;
 
         this.registerKey(key);
 

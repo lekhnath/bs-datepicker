@@ -1,5 +1,6 @@
 import defaults from './defaults';
 import {
+    addDays,
     copyDate,
     createDate,
     createElement,
@@ -13,6 +14,7 @@ import {
     isDateBigger,
     isDateSmaller,
     isSameDate,
+    subDays,
 } from './utils';
 import DatepickerBody from './datepickerBody';
 import DatepickerNav from './datepickerNav';
@@ -24,7 +26,7 @@ import consts from './consts';
 
 import './datepickerVars.scss';
 import './datepicker.scss';
-import { ad2bs, bs2ad, daysInMonth, minADDate, maxADDate } from './convertDate';
+import { ad2bs, bs2ad, daysInMonth, minADDate, maxADDate, minBSDate, maxBSDate } from './convertDate';
 
 let $body = '',
     $datepickersContainer = '',
@@ -38,7 +40,7 @@ let $body = '',
 function buildDatepickersContainer(id) {
     containerBuilt = true;
 
-    $datepickersContainer = createElement({className: id, id});
+    $datepickersContainer = createElement({ className: id, id });
     $body.appendChild($datepickersContainer);
 
     return $datepickersContainer;
@@ -53,7 +55,7 @@ export default class Datepicker {
 
         if (!this.$el) return;
 
-        this.$datepicker = createElement({className: 'air-datepicker'});
+        this.$datepicker = createElement({ className: 'air-datepicker' });
         this.opts = deepMerge({}, defaults, opts);
         this.$customContainer = this.opts.container ? getEl(this.opts.container) : false;
         this.$altField = getEl(this.opts.altField || false);
@@ -62,7 +64,7 @@ export default class Datepicker {
             $body = getEl('body');
         }
 
-        let {view, startDate} = this.opts;
+        let { view, startDate } = this.opts;
 
         if (!startDate) {
             this.opts.startDate = new Date();
@@ -106,6 +108,8 @@ export default class Datepicker {
             }
         } = this;
 
+        this._setBsMode(opts.bsMode === false ? false : true);
+
         if (!containerBuilt && !inline && this.elIsInput) {
             buildDatepickersContainer(Datepicker.defaultContainerId);
         }
@@ -125,12 +129,12 @@ export default class Datepicker {
             }
 
             if (keyboardNav && !onlyTimepicker) {
-                this.keyboardNav = new DatepickerKeyboard({dp: this, opts});
+                this.keyboardNav = new DatepickerKeyboard({ dp: this, opts });
             }
         }
 
         if (selectedDates) {
-            this.selectDate(selectedDates, {silent: true});
+            this.selectDate(selectedDates, { silent: true });
         }
 
         if (this.opts.visible && !treatAsInline) {
@@ -141,24 +145,24 @@ export default class Datepicker {
             this._createComponents();
         }
 
-        this._setDefaultMinAndMaxDate();
+        // this._setDefaultMinAndMaxDate();
     }
 
-    _setDefaultMinAndMaxDate() {
-        const defaultMinDate = minADDate();
-        const defaultMaxDate = maxADDate();
-        
-        if(!this.opts.minDate || isDateSmaller(defaultMinDate)) {
-            this.opts.minDate = defaultMinDate;
-        }
+    // _setDefaultMinAndMaxDate() {
+    //     const defaultMinDate = minADDate();
+    //     const defaultMaxDate = maxADDate();
 
-        if(!this.opts.maxDate || isDateBigger(defaultMaxDate)) {
-            this.opts.maxDate = defaultMaxDate;
-        }
-    }
+    //     if (!this.opts.minDate || isDateSmaller(this.opts.minDate, defaultMinDate)) {
+    //         this.minDate = defaultMinDate;
+    //     }
+
+    //     if (!this.opts.maxDate || isDateBigger(this.opts.minDate, maxDate, defaultMaxDate)) {
+    //         this.maxDate = defaultMaxDate;
+    //     }
+    // }
 
     _createMobileOverlay() {
-        $datepickerOverlay = createElement({className: 'air-datepicker-overlay'});
+        $datepickerOverlay = createElement({ className: 'air-datepicker-overlay' });
         $datepickersContainer.appendChild($datepickerOverlay);
     }
 
@@ -208,7 +212,7 @@ export default class Datepicker {
             opts
         });
 
-        this.nav = new DatepickerNav({dp, opts});
+        this.nav = new DatepickerNav({ dp, opts });
 
         if (timepicker) {
             this._addTimepicker();
@@ -250,24 +254,41 @@ export default class Datepicker {
         }
     }
 
+    _setBsMode(bsMode = true) {
+        this.bsMode = bsMode;
+    }
+
     _createMinMaxDates() {
-        let {minDate, maxDate} = this.opts;
+        const firstMonthDays = daysInMonth(minBSDate()[0], minBSDate()[1]);
+        const lastMonthDays = daysInMonth(maxBSDate()[0], maxBSDate()[1]);
+        const defaultMinDate = addDays(minADDate(), firstMonthDays + 1, false);
+        const defaultMaxDate = subDays(maxADDate(), lastMonthDays, false);
+
+        let { minDate, maxDate } = this.opts;
+
+        if(!minDate || isDateSmaller(minDate, defaultMinDate)) {
+            minDate = defaultMinDate;
+        }
+
+        if(!maxDate || isDateBigger(maxDate, defaultMaxDate)) {
+            maxDate = defaultMaxDate;
+        }
 
         this.minDate = minDate ? createDate(minDate) : false;
         this.maxDate = maxDate ? createDate(maxDate) : false;
     }
 
     _addTimepicker() {
-        this.$timepicker = createElement({className: 'air-datepicker--time'});
+        this.$timepicker = createElement({ className: 'air-datepicker--time' });
         this.$datepicker.appendChild(this.$timepicker);
-        this.timepicker = new DatepickerTime({dp: this, opts: this.opts});
+        this.timepicker = new DatepickerTime({ dp: this, opts: this.opts });
         this.$timepicker.appendChild(this.timepicker.$el);
     }
 
     _addButtons() {
-        this.$buttons = createElement({className: 'air-datepicker--buttons'});
+        this.$buttons = createElement({ className: 'air-datepicker--buttons' });
         this.$datepicker.appendChild(this.$buttons);
-        this.buttons = new DatepickerButtons({dp: this, opts: this.opts});
+        this.buttons = new DatepickerButtons({ dp: this, opts: this.opts });
         this.$buttons.appendChild(this.buttons.$el);
     }
 
@@ -278,9 +299,9 @@ export default class Datepicker {
     }
 
     _buildBaseHtml() {
-        let {inline} = this.opts;
+        let { inline } = this.opts;
 
-        if  (this.elIsInput) {
+        if (this.elIsInput) {
             if (!inline) {
                 this.$container.appendChild(this.$datepicker);
             } else {
@@ -292,13 +313,13 @@ export default class Datepicker {
 
         this.$datepicker.innerHTML = baseTemplate;
 
-        this.$content = getEl('.air-datepicker--content',  this.$datepicker);
+        this.$content = getEl('.air-datepicker--content', this.$datepicker);
         this.$pointer = getEl('.air-datepicker--pointer', this.$datepicker);
         this.$nav = getEl('.air-datepicker--navigation', this.$datepicker);
     }
 
     _handleLocale() {
-        let {locale, dateFormat, firstDay, timepicker, onlyTimepicker, timeFormat, dateTimeSeparator} = this.opts;
+        let { locale, dateFormat, firstDay, timepicker, onlyTimepicker, timeFormat, dateTimeSeparator } = this.opts;
         this.locale = deepCopy(locale);
 
         if (dateFormat) {
@@ -310,7 +331,7 @@ export default class Datepicker {
             this.locale.timeFormat = timeFormat;
         }
 
-        let {timeFormat: timeFormatValidated} = this.locale;
+        let { timeFormat: timeFormatValidated } = this.locale;
 
         if (firstDay !== '') {
             this.locale.firstDay = firstDay;
@@ -350,7 +371,7 @@ export default class Datepicker {
     }
 
     _limitViewDateByMaxMinDates() {
-        let {viewDate, minDate, maxDate} = this;
+        let { viewDate, minDate, maxDate } = this;
 
         if (maxDate && isDateBigger(viewDate, maxDate)) {
             this.setViewDate(maxDate);
@@ -367,13 +388,12 @@ export default class Datepicker {
 
         let result = string,
             locale = this.locale,
-            parsedDate = getParsedDate(date),
-            parsedDateBS = ad2bs(date),
-            decade = getDecade(date),
+            bsMode = this.bsMode,
+            parsedDate = getParsedDate(date, bsMode),
+            decade = getDecade(date, bsMode),
             replacer = Datepicker.replacer,
             dayPeriod = 'am';
-        
-        // console.log(parsedDate, parsedDateBS);
+
 
         if (this.opts.timepicker && this.timepicker) {
             dayPeriod = this.timepicker.getDayPeriod(date).dayPeriod;
@@ -402,21 +422,25 @@ export default class Datepicker {
             EEEE: locale.days[parsedDate.day],
 
             // Date of month
-            d: parsedDateBS.date,
-            dd: parsedDateBS.fullDate,
+            d: parsedDate.date,
+            dd: parsedDate.fullDate,
 
             // Months
-            M: parsedDateBS.month,
-            MM: parsedDateBS.fullMonth,
-            MMM: locale.monthsShort[parsedDateBS.month - 1],
-            MMMM: locale.months[parsedDateBS.month -1],
+            M: parsedDate.month,
+            MM: parsedDate.fullMonth,
+            MMM: locale.monthsShort[
+                bsMode ? parsedDate.month - 1 : parsedDate.month
+            ],
+            MMMM: locale.months[
+                bsMode ? parsedDate.month - 1 : parsedDate.month
+            ],
             // MM: parsedDate.fullMonth,
             // MMM: locale.monthsShort[parsedDate.month],
             // MMMM: locale.months[parsedDate.month],
 
             // Years
-            yy: parsedDateBS.year.toString().slice(-2),
-            yyyy: parsedDateBS.year,
+            yy: parsedDate.year.toString().slice(-2),
+            yyyy: parsedDate.year,
             yyyy1: decade[0],
             yyyy2: decade[1]
         };
@@ -433,24 +457,33 @@ export default class Datepicker {
      * Changes month, year, decade to next period
      */
     next = () => {
-        let {year, month} = this.parsedViewDate;
+        let { year, month } = this.parsedViewDate;
 
         switch (this.currentView) {
             case consts.days:
-                if (month === 12) {
-                    month = 1;
-                    year += 1;
+
+                if (this.bsMode) {
+                    this.setViewDate(bs2ad(year, month + 1, 1));
                 } else {
-                    month += 1;
+                    this.setViewDate(new Date(year, month + 1, 1));
                 }
 
-                this.setViewDate(bs2ad(year, month, 1));
                 break;
             case consts.months:
-                this.setViewDate(bs2ad(year + 1, month, 1));
+                if (this.bsMode) {
+                    this.setViewDate(bs2ad(year + 1, month, 1));
+                } else {
+                    this.setViewDate(new Date(year + 1, month, 1));
+                }
                 break;
             case consts.years:
-                this.setViewDate(bs2ad(year + 10, 1, 1));
+
+                if (this.bsMode) {
+                    this.setViewDate(bs2ad(year + 10, 1, 1));
+                } else {
+                    this.setViewDate(new Date(year + 10, 1, 1));
+                }
+
                 break;
         }
     }
@@ -459,27 +492,33 @@ export default class Datepicker {
      * Changes month, year, decade to prev period
      */
     prev = () => {
-        let {year, month} = this.parsedViewDate;
+        let { year, month } = this.parsedViewDate;
 
         switch (this.currentView) {
             case consts.days:
 
-                if (month === 1) {
-                    month = 12;
-                    year -= 1;
+                if (this.bsMode) {
+                    this.setViewDate(bs2ad(year, month - 1, 1));
                 } else {
-                    month -= 1;
+                    this.setViewDate(new Date(year, month - 1, 1));
                 }
-                const d = bs2ad(year, month, 1);
 
-                console.log('D', d);
-                this.setViewDate(d);
                 break;
             case consts.months:
-                this.setViewDate(bs2ad(year - 1, month, 1));
+                if (this.bsMode) {
+                    this.setViewDate(bs2ad(year - 1, month, 1));
+                } else {
+                    this.setViewDate(new Date(year - 1, month, 1));
+                }
                 break;
             case consts.years:
-                this.setViewDate(bs2ad(year - 10, 1, 1));
+
+                if (this.bsMode) {
+                    this.setViewDate(bs2ad(year - 10, 1, 1));
+                } else {
+                    this.setViewDate(new Date(year - 10, 1, 1));
+                }
+
                 break;
         }
     }
@@ -502,8 +541,8 @@ export default class Datepicker {
      * @example selectDate(new Date()).then(() => {console.log(dp.$el.value)})
      */
     selectDate(date, params = {}) {
-        let {currentView, parsedViewDate, selectedDates} = this;
-        let {updateTime} = params;
+        let { currentView, parsedViewDate, selectedDates, bsMode } = this;
+        let { updateTime } = params;
         let {
             moveToOtherMonthsOnSelect,
             moveToOtherYearsOnSelect,
@@ -534,22 +573,28 @@ export default class Datepicker {
         // Checks if selected date is out of current month or decade
         // If so, change `viewDate`
         if (currentView === consts.days) {
-            // if (date.getMonth() !== parsedViewDate.month && moveToOtherMonthsOnSelect) {
-            //     newViewDate = new Date(date.getFullYear(), date.getMonth(), 1);
-            // }
 
-            if(bsDate.month !== parsedViewDate.month && moveToOtherMonthsOnSelect) {
-                newViewDate = bs2ad(bsDate.year, bsDate.month, 1);
+            if (bsMode) {
+                if (bsDate.month !== parsedViewDate.month && moveToOtherMonthsOnSelect) {
+                    newViewDate = bs2ad(bsDate.year, bsDate.month, 1);
+                }
+            } else {
+                if (date.getMonth() !== parsedViewDate.month && moveToOtherMonthsOnSelect) {
+                    newViewDate = new Date(date.getFullYear(), date.getMonth(), 1);
+                }
             }
         }
 
         if (currentView === consts.years) {
-            // if (date.getFullYear() !== parsedViewDate.year && moveToOtherYearsOnSelect) {
-            //     newViewDate = new Date(date.getFullYear(), 0, 1);
-            // }
 
-            if(bsDate.year !== parsedViewDate.year && moveToOtherYearsOnSelect) {
-                newViewDate = bs2ad(bsDate.year, 1, 1);
+            if (bsMode) {
+                if (bsDate.year !== parsedViewDate.year && moveToOtherYearsOnSelect) {
+                    newViewDate = bs2ad(bsDate.year, 0, 1);
+                }
+            } else {
+                if (date.getFullYear() !== parsedViewDate.year && moveToOtherYearsOnSelect) {
+                    newViewDate = new Date(date.getFullYear(), 0, 1);
+                }
             }
         }
 
@@ -613,14 +658,15 @@ export default class Datepicker {
 
     unselectDate(date) {
         let selected = this.selectedDates,
-            _this = this;
+            _this = this,
+            bsMode = this.bsMode;
 
         date = createDate(date);
 
         if (!(date instanceof Date)) return;
 
         return selected.some((curDate, i) => {
-            if (isSameDate(curDate, date)) {
+            if (isSameDate(curDate, date, consts.days, bsMode)) {
                 selected.splice(i, 1);
 
                 if (!_this.selectedDates.length) {
@@ -631,7 +677,7 @@ export default class Datepicker {
                     _this._updateLastSelectedDate(_this.selectedDates[_this.selectedDates.length - 1]);
                 }
 
-                this.trigger(consts.eventChangeSelectedDate, {action: consts.actionUnselectDate,  date});
+                this.trigger(consts.eventChangeSelectedDate, { action: consts.actionUnselectDate, date });
 
                 return true;
             }
@@ -640,14 +686,14 @@ export default class Datepicker {
 
     replaceDate(selectedDate, newDate) {
         let date = this.selectedDates.find((d) => {
-            return isSameDate(d, selectedDate, this.currentView);
+            return isSameDate(d, selectedDate, this.currentView, this.bsMode);
         });
         let index = this.selectedDates.indexOf(date);
 
         if (index < 0) return;
 
         // Add check if same date exists, if so don't trigger change events
-        if (isSameDate(this.selectedDates[index], newDate, this.currentView)) {
+        if (isSameDate(this.selectedDates[index], newDate, this.currentView, this.bsMode)) {
             return;
         }
 
@@ -667,11 +713,11 @@ export default class Datepicker {
         this.rangeDateFrom = false;
         this.rangeDateTo = false;
 
-        this.trigger(consts.eventChangeSelectedDate, {action: consts.actionUnselectDate});
+        this.trigger(consts.eventChangeSelectedDate, { action: consts.actionUnselectDate });
     }
 
     show() {
-        let {onShow, isMobile} = this.opts;
+        let { onShow, isMobile } = this.opts;
         this._cancelScheduledCall();
 
         if (!this.visible && !this.hideAnimation) {
@@ -693,7 +739,7 @@ export default class Datepicker {
     }
 
     hide() {
-        let {onHide, isMobile} = this.opts;
+        let { onHide, isMobile } = this.opts;
         let hasTransition = this._hasTransition();
 
         this.visible = false;
@@ -713,7 +759,7 @@ export default class Datepicker {
             if (
                 !this.customHide &&
                 ((isAnimationCompleted && hasTransition) ||
-                (!isAnimationCompleted && !hasTransition))
+                    (!isAnimationCompleted && !hasTransition))
             ) {
                 this._finishHide();
             }
@@ -745,7 +791,7 @@ export default class Datepicker {
             return;
         }
 
-        let  {isMobile} = this.opts;
+        let { isMobile } = this.opts;
 
         let vpDims = this.$el.getBoundingClientRect(),
             dims = this.$el.getBoundingClientRect(),
@@ -834,8 +880,8 @@ export default class Datepicker {
     }
 
     _setInputValue = () => {
-        let {opts, $altField, locale: {dateFormat}} = this,
-            {altFieldDateFormat, altField} = opts;
+        let { opts, $altField, locale: { dateFormat } } = this,
+            { altFieldDateFormat, altField } = opts;
 
         if (altField && $altField) {
             $altField.value = this._getInputValue(altFieldDateFormat);
@@ -845,8 +891,8 @@ export default class Datepicker {
     }
 
     _getInputValue = (dateFormat) => {
-        let {selectedDates, opts} = this,
-            {multipleDates, multipleDatesSeparator} = opts;
+        let { selectedDates, opts } = this,
+            { multipleDates, multipleDatesSeparator } = opts;
 
         if (!selectedDates.length) return '';
 
@@ -869,7 +915,7 @@ export default class Datepicker {
         let dates = [],
             formattedDates = [],
             datepicker = this,
-            {selectedDates, locale, opts: {onSelect, multipleDates, range}} = datepicker,
+            { selectedDates, locale, opts: { onSelect, multipleDates, range } } = datepicker,
             isMultiple = multipleDates || range,
             formatIsFunction = typeof locale.dateFormat === 'function';
 
@@ -901,7 +947,7 @@ export default class Datepicker {
         let alreadySelectedDate = false;
 
         this.selectedDates.some((selectedDate) => {
-            let same = isSameDate(date, selectedDate, cellType);
+            let same = isSameDate(date, selectedDate, cellType, this.bsMode);
             alreadySelectedDate = same && selectedDate;
             return same;
         });
@@ -910,7 +956,7 @@ export default class Datepicker {
     }
 
     _handleAlreadySelectedDates(alreadySelectedDate, newSelectedDate) {
-        let {range, toggleSelected} = this.opts;
+        let { range, toggleSelected } = this.opts;
         if (range) {
             if (!toggleSelected) {
                 // Add possibility to select same date when range is true
@@ -935,16 +981,21 @@ export default class Datepicker {
             minViewIndex = 0;
 
         date = createDate(date || this.focusDate || this.viewDate);
-        
+
         if (!(date instanceof Date)) return;
 
-        
-        let bsDate = ad2bs(date);
         let nextView = dir === 'up' ? this.viewIndex + 1 : this.viewIndex - 1;
         if (nextView > maxViewIndex) nextView = maxViewIndex;
         if (nextView < minViewIndex) nextView = minViewIndex;
-
-        this.setViewDate(bs2ad(bsDate.year, bsDate.month, 1));
+        
+        if(this.bsMode) {
+            let bsDate = ad2bs(date);
+            this.setViewDate(bs2ad(bsDate.year, bsDate.month, 1));
+        } else {
+            this.setViewDate(new Date(
+                date.getFullYear(), date.getMonth(), 1
+            ));
+        }
         this.setCurrentView(this.viewIndexes[nextView]);
     }
 
@@ -952,7 +1003,7 @@ export default class Datepicker {
         if (this.selectedDates.length === 1) {
             let selectedDate = this.selectedDates[0];
             if (isDateBigger(selectedDate, this.focusDate)) {
-                this.rangeDateTo =  this.selectedDates[0];
+                this.rangeDateTo = this.selectedDates[0];
                 this.rangeDateFrom = this.focusDate;
             } else {
                 this.rangeDateTo = this.focusDate;
@@ -970,7 +1021,7 @@ export default class Datepicker {
             cb && cb(true);
         };
 
-        this.$datepicker.addEventListener('transitionend', this._onTransitionEnd, {once: true});
+        this.$datepicker.addEventListener('transitionend', this._onTransitionEnd, { once: true });
     }
 
     _cancelScheduledCall = () => {
@@ -986,20 +1037,19 @@ export default class Datepicker {
 
         if (!(date instanceof Date)) return;
 
-        if (isSameDate(date, this.viewDate)) return;
+        if (isSameDate(date, this.viewDate, consts.days, this.bsMode)) return;
         let oldViewDate = this.viewDate;
         this.viewDate = date;
-        let {onChangeViewDate} = this.opts;
+        let { onChangeViewDate } = this.opts;
 
         if (onChangeViewDate) {
-            let {month, year} = this.parsedViewDate;
+            let { month, year } = this.parsedViewDate;
             onChangeViewDate({
                 month,
                 year,
                 decade: this.curDecade
             });
         }
-
         this.trigger(consts.eventChangeViewDate, date, oldViewDate);
     }
 
@@ -1075,7 +1125,7 @@ export default class Datepicker {
 
         if (!(cellDate instanceof Date)) return;
 
-        let {year, month, date} = getParsedDate(cellDate);
+        let { year, month, date } = getParsedDate(cellDate, this.bsMode);
 
         let yearQuery = `[data-year="${year}"]`,
             monthQuery = `[data-month="${month}"]`,
@@ -1091,7 +1141,7 @@ export default class Datepicker {
     }
 
     destroy = () => {
-        let {showEvent, isMobile} = this.opts;
+        let { showEvent, isMobile } = this.opts;
 
         let parent = this.$datepicker.parentNode;
         if (parent) {
@@ -1127,9 +1177,10 @@ export default class Datepicker {
         let prevOpts = deepMerge({}, this.opts);
         deepMerge(this.opts, newOpts);
 
-        let {timepicker, buttons, range, selectedDates, isMobile} = this.opts;
+        let { timepicker, buttons, range, selectedDates, isMobile } = this.opts;
         let shouldUpdateDOM = this.visible || this.treatAsInline;
 
+        this._setBsMode(this.opts.bsMode);
         this._createMinMaxDates();
         this._limitViewDateByMaxMinDates();
         this._handleLocale();
@@ -1218,23 +1269,20 @@ export default class Datepicker {
     // -------------------------------------------------
 
     isOtherMonth = (date) => {
-        // let {month} = getParsedDate(date);
-        let {month} = ad2bs(date);
+        let {month} = getParsedDate(date, this.bsMode);
 
         return month !== this.parsedViewDate.month;
     }
 
     isOtherYear = (date) => {
-        // let {year} = getParsedDate(date);
-        let {year} = ad2bs(date);
+        let {year} = getParsedDate(date, this.bsMode);
 
         return year !== this.parsedViewDate.year;
     }
 
     isOtherDecade = (date) => {
-        // let {year} = getParsedDate(date);
-        let { year }  = ad2bs(date);
-        let [firstDecadeYear, lastDecadeYear] = getDecade(this.viewDate);
+        let {year} = getParsedDate(date, this.bsMode);
+        let [firstDecadeYear, lastDecadeYear] = getDecade(this.viewDate, this.bsMode);
 
         return year < firstDecadeYear || year > lastDecadeYear;
     }
@@ -1242,7 +1290,7 @@ export default class Datepicker {
     //  Subscription events
     // -------------------------------------------------
 
-    _onChangeSelectedDate = ({silent}) => {
+    _onChangeSelectedDate = ({ silent }) => {
         // Use timeout here for wait for all changes that could be made to selected date (e.g. timepicker adds time)
         setTimeout(() => {
             this._setInputValue();
@@ -1252,7 +1300,7 @@ export default class Datepicker {
         });
     }
 
-    _onChangeFocusedDate = (date, {viewDateTransition} = {}) => {
+    _onChangeFocusedDate = (date, { viewDateTransition } = {}) => {
         if (!date) return;
         let shouldPerformTransition = false;
 
@@ -1266,9 +1314,9 @@ export default class Datepicker {
 
     }
 
-    _onChangeTime = ({hours, minutes}) => {
+    _onChangeTime = ({ hours, minutes }) => {
         let today = new Date();
-        let {lastSelectedDate, opts: {onSelect}} = this;
+        let { lastSelectedDate, opts: { onSelect } } = this;
         let targetDate = lastSelectedDate;
 
         if (!lastSelectedDate) {
@@ -1342,8 +1390,7 @@ export default class Datepicker {
     }
 
     get parsedViewDate() {
-        // return getParsedDate(this.viewDate);
-        return ad2bs(this.viewDate);
+        return getParsedDate(this.viewDate, this.bsMode);
     }
 
     get currentViewSingular() {
@@ -1383,7 +1430,7 @@ export default class Datepicker {
      * @param {Date} date
      */
     getClampedDate = (date) => {
-        let {minDate, maxDate} = this,
+        let { minDate, maxDate } = this,
             newDate = date;
 
         if (maxDate && isDateBigger(date, maxDate)) {
