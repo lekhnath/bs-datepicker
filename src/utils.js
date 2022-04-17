@@ -404,3 +404,23 @@ export function getWordBoundaryRegExp(sign) {
 
     return new RegExp('(^|>|' + symbols + ')(' + sign + ')($|<|' + symbols + ')', 'g');
 }
+
+/**
+ * 
+ * @param {String} input 
+ * @param {String} format 
+ * @returns {Object}
+ */
+export function parseDateString(input, format) {
+	var parts = input.match(/(\d+)/g),
+		i = 0,
+		fmt = {};
+	
+        // extract date-part indexes from the format
+	format.replace(/(yyyy|dd|mm)/g, function(part) { fmt[part] = i++; });
+	return {
+        'year': +parts[fmt['yyyy']],
+        'month': +parts[fmt['mm']],
+        'date': +parts[fmt['dd']],
+    };
+}

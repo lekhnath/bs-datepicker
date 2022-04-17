@@ -14,6 +14,7 @@ import {
     isDateBigger,
     isDateSmaller,
     isSameDate,
+    parseDateString,
     subDays,
 } from './utils';
 import DatepickerBody from './datepickerBody';
@@ -266,11 +267,11 @@ export default class Datepicker {
 
         let { minDate, maxDate } = this.opts;
 
-        if(!minDate || isDateSmaller(minDate, defaultMinDate)) {
+        if (!minDate || isDateSmaller(minDate, defaultMinDate)) {
             minDate = defaultMinDate;
         }
 
-        if(!maxDate || isDateBigger(maxDate, defaultMaxDate)) {
+        if (!maxDate || isDateBigger(maxDate, defaultMaxDate)) {
             maxDate = defaultMaxDate;
         }
 
@@ -365,6 +366,7 @@ export default class Datepicker {
     _bindEvents() {
         this.$el.addEventListener(this.opts.showEvent, this._onFocus);
         this.$el.addEventListener('blur', this._onBlur);
+        this.$el.addEventListener('keyup', this._onKeyUp);
         this.$datepicker.addEventListener('mousedown', this._onMouseDown);
         this.$datepicker.addEventListener('mouseup', this._onMouseUp);
         window.addEventListener('resize', this._onResize);
@@ -993,8 +995,8 @@ export default class Datepicker {
         let nextView = dir === 'up' ? this.viewIndex + 1 : this.viewIndex - 1;
         if (nextView > maxViewIndex) nextView = maxViewIndex;
         if (nextView < minViewIndex) nextView = minViewIndex;
-        
-        if(this.bsMode) {
+
+        if (this.bsMode) {
             let bsDate = ad2bs(date);
             this.setViewDate(bs2ad(bsDate.year, bsDate.month, 1));
         } else {
@@ -1156,6 +1158,7 @@ export default class Datepicker {
 
         this.$el.removeEventListener(showEvent, this._onFocus);
         this.$el.removeEventListener('blur', this._onBlur);
+        this.$el.removeEventListener('keyup', this._onKeyUp);
         window.removeEventListener('resize', this._onResize);
         if (isMobile) {
             this._removeMobileAttributes();
@@ -1275,19 +1278,19 @@ export default class Datepicker {
     // -------------------------------------------------
 
     isOtherMonth = (date) => {
-        let {month} = getParsedDate(date, this.bsMode);
+        let { month } = getParsedDate(date, this.bsMode);
 
         return month !== this.parsedViewDate.month;
     }
 
     isOtherYear = (date) => {
-        let {year} = getParsedDate(date, this.bsMode);
+        let { year } = getParsedDate(date, this.bsMode);
 
         return year !== this.parsedViewDate.year;
     }
 
     isOtherDecade = (date) => {
-        let {year} = getParsedDate(date, this.bsMode);
+        let { year } = getParsedDate(date, this.bsMode);
         let [firstDecadeYear, lastDecadeYear] = getDecade(this.viewDate, this.bsMode);
 
         return year < firstDecadeYear || year > lastDecadeYear;
@@ -1356,6 +1359,66 @@ export default class Datepicker {
     _onBlur = (e) => {
         if (!this.inFocus && this.visible && !this.opts.isMobile) {
             this.hide();
+        }
+    }
+
+    _onKeyUp = (e) => {
+
+        if(['ArrowUp', 'ArrowLeft', 'ArrowRight', 'ArrowDown', 'Shift', 'Control'].includes(e.key)) {
+            return;
+        }
+        
+        const dateFormat = this.opts.dateFormat.toLowerCase();
+        // const timeFormat = this.opts.timeFormat;
+        let value = e.target.value;
+        let parsedDate;
+
+        if(!value) {
+            this.clear();
+            return;
+        }
+
+        let datePatterns = {
+            'yyyy.mm.dd': /\d{4}\.\d{2}\.\d{2}/,
+            'yyyy/mm/dd': /\d{4}\/\d{2}\/\d{2}/,
+            'yyyy-mm-dd': /\d{4}-\d{2}-\d{2}/,
+            
+            'dd.mm.yyyy': /\d{2}\.\d{2}\.\d{4}/,
+            'dd/mm/yyyy': /\d{2}\/\d{2}\/\d{4}/,
+            'dd-dd-yyyy': /\d{2}-\d{2}-\d{4}/,
+            
+            'mm.dd.yyyy': /\d{2}\.\d{2}\.\d{4}/,
+            'mm/dd/yyyy': /\d{2}\/\d{2}\/\d{4}/,
+            'mm-dd-yyyy': /\d{2}-\d{2}-\d{4}/,
+        };
+
+        // let timePatterns = {
+        //     'hh:mm aa': /\d{2}:\d{2}\s+(am|pm)/i,
+        //     'hh:mm:ss aa': /\d{2}:\d{2}\s+(am|pm)/i,
+        // }
+
+        let datePattern = datePatterns[dateFormat];
+
+        if (!datePattern) { return; }
+
+        if (datePattern.test(value)) {
+            parsedDate = parseDateString(value, dateFormat);
+        }
+
+        if (!parsedDate) { return; }
+
+        if (this.bsMode) {
+            const date = bs2ad(parsedDate.year, parsedDate.month, parsedDate.date);
+            this.selectDate(date);
+            this.setViewDate(date);
+        } else {
+            const date = new Date(
+                parsedDate.year,
+                parsedDate.month - 1,
+                parsedDate.date
+            );
+            this.selectDate(date);
+            this.setViewDate(date);
         }
     }
 

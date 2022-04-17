@@ -1,7 +1,7 @@
 /* eslint-disable */
 
 import Datepicker from 'datepicker';
-import { closest, getWordBoundaryRegExp } from './src/utils';
+import { closest, getWordBoundaryRegExp, parseDateString } from './src/utils';
 import en from 'locale/en';
 import ne from 'locale/ne';
 import { createPopper } from '@popperjs/core';
@@ -39,6 +39,10 @@ import { ad2bs, bs2ad } from './src/convertDate';
 
 // console.log(Datepicker.replacer("2049-12-12", getWordBoundaryRegExp('yyyy-mm-dd')));
 
+console.log(parseDateString("2079-11-32", "yyyy.mm.dd"));
+console.log(parseDateString("12/31/2022", "mm/dd/yyyy"));
+console.log(parseDateString("31-12-2022", "dd/mm/yyyy"));
+
 let opts = {
     locale: ne,
     // minDate: Date.now(),
@@ -70,6 +74,7 @@ let opts = {
     },
     multipleDates: false,
 
+    // dateFormat: 'yyyy/MM/dd',
     dateFormat: 'yyyy.MM.dd',
 
     timepicker: false,
