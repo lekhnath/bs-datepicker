@@ -57,8 +57,6 @@ export function ad2bs(date) {
         year: bs_year, 
         month: bs_month, 
         date: bs_day,
-        fullMonth: getLeadingZeroNum(bs_month),
-        fullDate: getLeadingZeroNum(bs_day),
     }
 
     return result;
@@ -154,6 +152,30 @@ export function maxBSDate() {
     let date = daysInMonth(year, month);
 
     return [year, month, date];
+}
+
+export function clampBSDate(year, month, date) {
+
+    const [maxYear, maxMonth, maxDate] = maxBSDate();
+    const [minYear, minMonth, minDate] = minBSDate();
+
+    if(
+        (year > maxYear) ||
+        (year == maxYear && month > maxMonth) ||
+        (year == maxYear && maonth == maxMonth && date > maxDate)
+    ) {
+        return [maxYear, maxMonth, maxDate];
+    }
+
+    if(
+        (year < minYear) ||
+        (year == minYear && month < minMonth) ||
+        (year == minYear && month == minMonth && date < minDate)
+    ) {
+        return [minYear, minMonth, minDate];
+    }
+
+    return fixBsDate(year, month, date);
 }
 
 const AD_DATE_START = new Date("1933-04-12"); // April 12, 1933

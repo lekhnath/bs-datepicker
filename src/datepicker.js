@@ -26,7 +26,7 @@ import consts from './consts';
 
 import './datepickerVars.scss';
 import './datepicker.scss';
-import { ad2bs, bs2ad, daysInMonth, minADDate, maxADDate, minBSDate, maxBSDate } from './convertDate';
+import { ad2bs, bs2ad, daysInMonth, clampBSDate, minADDate, maxADDate, minBSDate, maxBSDate } from './convertDate';
 
 let $body = '',
     $datepickersContainer = '',
@@ -463,7 +463,8 @@ export default class Datepicker {
             case consts.days:
 
                 if (this.bsMode) {
-                    this.setViewDate(bs2ad(year, month + 1, 1));
+                    const ymd = clampBSDate(year, month + 1, 1);
+                    this.setViewDate(bs2ad(...ymd));
                 } else {
                     this.setViewDate(new Date(year, month + 1, 1));
                 }
@@ -471,7 +472,8 @@ export default class Datepicker {
                 break;
             case consts.months:
                 if (this.bsMode) {
-                    this.setViewDate(bs2ad(year + 1, month, 1));
+                    const ymd = clampBSDate(year + 1, month, 1);
+                    this.setViewDate(bs2ad(...ymd));
                 } else {
                     this.setViewDate(new Date(year + 1, month, 1));
                 }
@@ -479,7 +481,8 @@ export default class Datepicker {
             case consts.years:
 
                 if (this.bsMode) {
-                    this.setViewDate(bs2ad(year + 10, 1, 1));
+                    const ymd = clampBSDate(year + 10, 1, 1);
+                    this.setViewDate(bs2ad(...ymd));
                 } else {
                     this.setViewDate(new Date(year + 10, 1, 1));
                 }
@@ -498,7 +501,8 @@ export default class Datepicker {
             case consts.days:
 
                 if (this.bsMode) {
-                    this.setViewDate(bs2ad(year, month - 1, 1));
+                    const ymd = clampBSDate(year, month - 1, 1);
+                    this.setViewDate(bs2ad(...ymd));
                 } else {
                     this.setViewDate(new Date(year, month - 1, 1));
                 }
@@ -506,7 +510,8 @@ export default class Datepicker {
                 break;
             case consts.months:
                 if (this.bsMode) {
-                    this.setViewDate(bs2ad(year - 1, month, 1));
+                    const ymd = clampBSDate(year - 1, month, 1);
+                    this.setViewDate(bs2ad(...ymd));
                 } else {
                     this.setViewDate(new Date(year - 1, month, 1));
                 }
@@ -514,7 +519,8 @@ export default class Datepicker {
             case consts.years:
 
                 if (this.bsMode) {
-                    this.setViewDate(bs2ad(year - 10, 1, 1));
+                    const ymd = clampBSDate(year - 10, 1, 1);
+                    this.setViewDate(bs2ad(...ymd));
                 } else {
                     this.setViewDate(new Date(year - 10, 1, 1));
                 }
@@ -1389,6 +1395,10 @@ export default class Datepicker {
         return daysInMonth(year, month);
     }
 
+    ad2bs = Datepicker.ad2bs
+    bs2ad = Datepicker.bs2ad
+    daysInBSMonth = Datepicker.daysInBSMonth
+
     get parsedViewDate() {
         return getParsedDate(this.viewDate, this.bsMode);
     }
@@ -1398,7 +1408,7 @@ export default class Datepicker {
     }
 
     get curDecade() {
-        return getDecade(this.viewDate);
+        return getDecade(this.viewDate, this.bsMode);
     }
 
     get viewIndex() {

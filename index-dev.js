@@ -59,19 +59,20 @@ let opts = {
         // new Date("1992-05-30"),
         // new Date(1992, 4, 30),
         // new Date("1992-05-30T13:30:00"),
-        new Date("1990-03-25T16:30:00"),
+        // new Date("1990-03-25T16:30:00"),
     ],
     onChangeView(view) {
         // console.log(dp1.getCell('2021-01-01', 'month'))
     },
     onSelect({ date, formattedDate, datepicker }) {
-
+        // datepicker.setViewDate(date);
+        // console.log('selected', date, datepicker.ad2bs(date));
     },
     multipleDates: false,
 
     dateFormat: 'yyyy.MM.dd',
 
-    timepicker: true,
+    timepicker: false,
     timeFormat: 'hh:mm AA',
 
     bsMode: true,
@@ -79,26 +80,51 @@ let opts = {
     buttons: [
         {
             content(dp) {
+                return dp.locale.today;
+            },
+            onClick(dp) {
+                const today = new Date();
+                dp.selectDate(today);
+                dp.setViewDate(today);
+            }
+        },
+        'clear',
+        {
+            content(dp) {
                 return dp.opts.bsMode
-                    ? 'Use Gregorian Calendar'
-                    : 'Use Bikram Samvat';
+                    ? 'A.D.'
+                    : 'B.S.';
             },
 
             onClick(dp) {
                 const bsMode = !dp.opts.bsMode;
+                let newViewDate;
+                let today = new Date();
+                let todayBS = dp.ad2bs(today);
 
+                const viewDateBS = dp.ad2bs(dp.viewDate);
+                newViewDate = bs2ad(viewDateBS.year, viewDateBS.month, 1);
+
+                if(todayBS.year == viewDateBS.year && todayBS.month == viewDateBS.month) {
+                    newViewDate = today;
+                }
+
+                const selectedDate = [...dp.selectedDates].pop();
+
+                if(selectedDate) {
+                    newViewDate = selectedDate;
+                }
+                
                 dp.update({
                     bsMode: !dp.opts.bsMode,
                     locale: bsMode ? ne : en,
+                    // viewDate: newViewDate
                 });
 
-                const selected = [...dp.selectedDates].pop();
-
-                if(selected) {
-                    dp.setViewDate(selected);
-                }
+                dp.setViewDate(newViewDate);
             }
-        }
+        },
+        
     ],
 
     // dateFormat(d) {
