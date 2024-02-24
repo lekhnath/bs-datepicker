@@ -145,7 +145,7 @@ export default {
     optsMultipleDates: 'If {trueField}, then you can select an unlimited number of dates. If you pass a number, the number of selected dates will be limited by it\'s value.',
     optsMultipleDatesSeparator: 'Separator between dates in text field. It is used in the multiple date selection mode and in the range mode.',
     optsRange: 'Provides the ability to select a date range. The value from {fieldName} will be used as the separator.',
-    optsDynamicRange: 'Если {trueField}, то после выбора дат в режиме диапазона, их можно будет изменить путем перетаскивания курсором мыши.',
+    optsDynamicRange: 'If {trueField}, then after selecting dates in range mode, they can be changed by dragging them.',
     optsButtons: 'This option allows you to add action buttons to body of the calendar. You could add two pre installed buttons or create your own.',
     optsButtons2: 'Initially two buttons are available:',
     optsButtonsToday: '"Today" button - clicking on it will perform transition to today date',
@@ -203,10 +203,14 @@ export default {
     eventsOnRenderCellHtml: 'custom cell content',
     eventsOnRenderCellClasses: 'extra classes',
     eventsOnRenderCellDisabled: 'if cell should be disabled',
+    eventsOnRenderCellAttrs: 'object with extra cell attributes for a cell',
     eventsOnShow: 'Callback function when the calendar appears. Called at the beginning of the animation, and when the animation has finished.',
     eventsOnShowArg: 'animation completion indicator',
     eventsOnHide: 'Callback function when closing the calendar. Called at the beginning of the hide animation, and when the animation has finished.',
     eventsOnHideArg: 'animation completion indicator',
+    eventsOnClickDayName: 'Adds possibility to click on the names of days in calendar. In case callback is passed {className} will be added to those elements',
+    eventsOnClickDayNameDayIndex: 'day of week index, where is 0 - Sunday, 6 - Saturday',
+    eventsOnClickDayNameDatepicker: 'calendar instance',
 
     apiMethodsTitle: 'Methods',
     apiPropertiesTitle: 'Properties',
@@ -222,6 +226,7 @@ export default {
     apiUnselectDate: 'Unselected passed date',
     apiUnselectDateDate: 'date, which should be deleted',
     apiClear: 'Clears all selected dates.',
+    apiClearSilent: 'if {trueField}, then {onSelectLink} will not be called.',
     apiFormatDate: 'Formats date in passed format.',
     apiFormatDateFormat: 'date format, accepts tokens from {dateFormat} option. You could see available tokens in {link}',
     apiFormatDateDate: 'date which must be formatted',
@@ -238,10 +243,11 @@ export default {
     apiUp: 'Switch to the next view type. The view options are in order from days -> months -> years.',
     apiUpDate: 'if a date is passed, the display date will be changed when changing the view.',
     apiDown: 'Switching to the previous view type.',
-    api$datepicker: 'DOM element of the calendar',
+    api$datepicker: 'DOM element of the calendar.',
+    api$el: 'DOM element on which calendar was initialized. Type of the element depends on generic value, which can be passed with initialization. By default it is HTMLInputElement.',
     apiViewDate: 'Current view date',
     apiCurrentView: 'Current view of the calendar.',
     apiSelectedDates: 'An array of selected dates.',
-    apiFocusDate: 'A focused date.'
-
+    apiFocusDate: 'A focused date.',
+    apiVisible: 'Is calendar visible'
 };

@@ -26,6 +26,8 @@ let templates = {
     [consts.years]: `<div class="air-datepicker-body--cells -${consts.years}-"></div>`
 };
 
+const cellClassName = '.air-datepicker-cell';
+
 export default class DatepickerBody {
     constructor({ dp, type, opts }) {
         this.dp = dp;
@@ -54,7 +56,8 @@ export default class DatepickerBody {
 
         addEventListener(this.$el, 'mouseover', this.onMouseOverCell);
         addEventListener(this.$el, 'mouseout', this.onMouseOutCell);
-        addEventListener(this.$el, 'click', this.onClickCell);
+        addEventListener(this.$el, 'click', this.onClickBody);
+
 
         if (range && dynamicRange) {
             addEventListener(this.$el, 'mousedown', this.onMouseDown);
@@ -82,17 +85,20 @@ export default class DatepickerBody {
     _getDayNamesHtml(firstDay = this.dp.locale.firstDay) {
         let html = '',
             isWeekend = this.dp.isWeekend,
+            {onClickDayName} = this.opts,
             curDay = firstDay,
+            totalDays = 7,
             i = 0;
 
-        while (i < 7) {
-            let day = curDay % 7;
+        while (i < totalDays) {
+            let day = curDay % totalDays;
             let className = classNames('air-datepicker-body--day-name', {
-                [consts.cssClassWeekend]: isWeekend(day)
+                [consts.cssClassWeekend]: isWeekend(day),
+                '-clickable-': !!onClickDayName
             });
             let dayName = this.dp.locale.daysMin[day];
 
-            html += `<div class="${className}">${dayName}</div>`;
+            html += `<div class="${className}" data-day-index='${day}'>${dayName}</div>`;
 
             i++;
             curDay++;
@@ -268,8 +274,7 @@ export default class DatepickerBody {
     }
 
     handleClick = (e) => {
-        let $cell = closest(e.target, '.air-datepicker-cell');
-        if (!$cell) return;
+        let $cell = e.target.closest(cellClassName);
         let cell = $cell.adpCell;
         if (cell.isDisabled) return;
 
@@ -287,6 +292,15 @@ export default class DatepickerBody {
         }
     }
 
+    handleDayNameClick = (e) => {
+        let index = e.target.getAttribute('data-day-index');
+
+        this.opts.onClickDayName({
+            dayIndex: Number(index),
+            datepicker: this.dp
+        });
+    }
+
     onChangeCurrentView = (view) => {
         if (view !== this.type) {
             this.hide();
@@ -297,7 +311,7 @@ export default class DatepickerBody {
     }
 
     onMouseOverCell = (e) => {
-        let $cell = closest(e.target, '.air-datepicker-cell');
+        let $cell = closest(e.target, cellClassName);
         this.dp.setFocusDate($cell ? $cell.adpCell.date : false);
     }
 
@@ -305,15 +319,24 @@ export default class DatepickerBody {
         this.dp.setFocusDate(false);
     }
 
-    onClickCell = (e) => {
-        this.handleClick(e);
+    onClickBody = (e) => {
+        let {onClickDayName} = this.opts;
+        let target = e.target;
+
+        if (target.closest(cellClassName)) {
+            this.handleClick(e);
+        }
+
+        if (onClickDayName && target.closest('.air-datepicker-body--day-name')) {
+            this.handleDayNameClick(e);
+        }
     }
 
     onMouseDown = (e) => {
         this.pressed = true;
 
         let bsMode = this.dp.bsMode;
-        let $cell = closest(e.target, '.air-datepicker-cell'),
+        let $cell = closest(e.target, cellClassName),
             cell = $cell && $cell.adpCell;
 
         if (isSameDate(cell.date, this.dp.rangeDateFrom, consts.days, bsMode)) {
@@ -328,7 +351,7 @@ export default class DatepickerBody {
         if (!this.pressed || !this.dp.isMinViewReached) return;
         e.preventDefault();
 
-        let $cell = closest(e.target, '.air-datepicker-cell'),
+        let $cell = closest(e.target, cellClassName),
             cell = $cell && $cell.adpCell,
             { selectedDates, rangeDateTo, rangeDateFrom, bsMode } = this.dp;
 

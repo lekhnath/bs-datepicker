@@ -1,2 +1,2 @@
-import AirDatepicker from './air-datepicker';
+import AirDatepicker from './air-datepicker-bs';
 export default AirDatepicker

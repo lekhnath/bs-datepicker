@@ -59,6 +59,13 @@ export default class DatepickerCell {
 
     _createElement() {
         let {year, month, date} = getParsedDate(this.date, this.dp.bsMode);
+        let extraAttrs = this.customData?.attrs || {};
+
+        let monthName = this.dp.locale[this.opts.monthsField][
+            this.dp.bsMode
+                ? month - 1
+                : month
+        ];
 
         this.$cell = createElement({
             className: this._getClassName(),
@@ -66,7 +73,8 @@ export default class DatepickerCell {
                 'data-year': year,
                 'data-month': month,
                 'data-date': date,
-                'title': `${year}-${month}-${date}`,
+                'title': `${monthName} ${date}, ${year}`,
+                ...extraAttrs,
             }
         });
     }

@@ -31,9 +31,7 @@ export function createElement({ tagName = 'div', className = '', innerHtml = '',
     }
 
     if (attrs) {
-        for (let attr in attrs) {
-            $element.setAttribute(attr, attrs[attr]);
-        }
+        setAttribute($element, attrs);
     }
 
     return $element;
@@ -47,6 +45,8 @@ export function createElement({ tagName = 'div', className = '', innerHtml = '',
  */
 export function setAttribute(el, attrs) {
     for (let [name, value] of Object.entries(attrs)) {
+        if (value === undefined) continue;
+
         el.setAttribute(name, value);
     }
     return el;
@@ -96,12 +96,14 @@ export function getDaysCount(date) {
  *  minutes: number,
  *  fullMonth: string,
  *  day: number,
- *  fullMinutes: (string|*)
+ *  fullMinutes: (string|*),
+ *  hours12: number,
+ *  dayPeriod: 'am' | 'pm'
  * }}
  */
 export function getParsedDate(date, bsMode = false) {
     let hours = date.getHours(),
-        hours12 = hours % 12 === 0 ? 12 : hours % 12;
+        {hours: hours12, dayPeriod} = getDayPeriodFromHours24(hours);
 
     let result = {
         year: date.getFullYear(),
@@ -113,6 +115,7 @@ export function getParsedDate(date, bsMode = false) {
         hours,
         fullHours: getLeadingZeroNum(hours),
         hours12,
+        dayPeriod,
         fullHours12: getLeadingZeroNum(hours12),
         minutes: date.getMinutes(),
         fullMinutes: date.getMinutes() < 10 ? '0' + date.getMinutes() : date.getMinutes()
@@ -131,6 +134,16 @@ export function getParsedDate(date, bsMode = false) {
     }
 
     return result;
+}
+
+export function getDayPeriodFromHours24(hours) {
+    let hours12 = hours % 12 === 0 ? 12 : hours % 12;
+    let dayPeriod = hours > 11 ? 'pm' : 'am';
+
+    return {
+        dayPeriod,
+        hours: hours12
+    };
 }
 
 /**
@@ -188,7 +201,7 @@ export function addDays(date, days, bsMode = false) {
 }
 
 /**
- * Class names handler, inspired by https://github.com/JedWatson/classnames but very simplified
+ * Class names' handler, inspired by https://github.com/JedWatson/classnames but very simplified
  * @param {String|Object} classes - class names, could contain strings or object
  */
 export function classNames(...classes) {

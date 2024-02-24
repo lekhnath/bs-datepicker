@@ -4,7 +4,7 @@ const fs = require('fs');
 let srcPath = path.resolve('.');
 let distPath = path.resolve('./dist');
 
-let files = ['package.json', 'README.md', ['src/datepicker.d.ts', 'air-datepicker.d.ts']];
+let files = ['package.json', 'README.md', ['src/datepicker.d.ts', 'air-datepicker-bs.d.ts']];
 module.exports = () => {
     let promises = files.map((fileName) => {
         return new Promise(((resolve, reject) => {

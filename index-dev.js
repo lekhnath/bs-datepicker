@@ -1,6 +1,6 @@
 /* eslint-disable */
 
-import Datepicker from 'datepicker';
+import BSDatepicker from 'datepicker';
 import { closest, getWordBoundaryRegExp, parseDateString } from './src/utils';
 import en from 'locale/en';
 import ne from 'locale/ne';
@@ -13,8 +13,9 @@ let $btnUpdate = document.querySelector('#update');
 import anime from 'animejs';
 
 let mDate = new Date();
+let selected = false;
 
-window.Datepicker = Datepicker;
+window.BSDatepicker = BSDatepicker;
 
 import { ad2bs, bs2ad } from './src/convertDate';
 
@@ -43,11 +44,47 @@ console.log(parseDateString("2079-11-32", "yyyy.mm.dd"));
 console.log(parseDateString("12/31/2022", "mm/dd/yyyy"));
 console.log(parseDateString("31-12-2022", "dd/mm/yyyy"));
 
+
+// newopts = {
+//     selectedDates: [new Date()],
+//     onSelect({date, formattedDate, datepicker}) {
+//         selected = true;
+//         console.log('on select');
+//     },
+//     multipleDates: true,
+//     dateFormat: 'EEEE, MMMM d, yyyy',
+//     onClickDayName({dayIndex, datepicker}) {
+//         let month = datepicker.viewDate.getMonth(),
+//             year = datepicker.viewDate.getFullYear(),
+//             selected = [],
+//             days = 31;
+
+//         while(days) {
+//             let date = new Date(year, month, days);
+
+//             if (date.getDay() === dayIndex) {
+//                 selected.push(date)
+//             }
+
+//             days -= 1;
+//         }
+
+//         datepicker.clear();
+//         datepicker.selectDate(selected);
+
+//     },
+//     onRenderCell(cell) {
+//     },
+//     // visible: true
+// }
+
 let opts = {
     locale: ne,
     // minDate: Date.now(),
     inline: false,
     visible: false,
+    // locale: en,
+    timepicker: true,
     // container: '.input-wrap',
     // timepicker: true,
     // maxDate: mDate,
@@ -55,6 +92,8 @@ let opts = {
     isMobile: false,
     // timepicker: true,
     autoClose: false,
+    range: false,
+    toggleSelected: false,
     // position: customPosition,
     // position: 'right center',
     // position: manualPosition,
@@ -77,7 +116,7 @@ let opts = {
     // dateFormat: 'yyyy/MM/dd',
     dateFormat: 'yyyy.MM.dd',
 
-    timepicker: false,
+    // timepicker: false,
     timeFormat: 'hh:mm AA',
 
     bsMode: true,
@@ -110,26 +149,27 @@ let opts = {
                 const viewDateBS = dp.ad2bs(dp.viewDate);
                 newViewDate = bs2ad(viewDateBS.year, viewDateBS.month, 1);
 
-                if(todayBS.year == viewDateBS.year && todayBS.month == viewDateBS.month) {
+                if (todayBS.year == viewDateBS.year && todayBS.month == viewDateBS.month) {
                     newViewDate = today;
                 }
 
                 const selectedDate = [...dp.selectedDates].pop();
 
-                if(selectedDate) {
+                if (selectedDate) {
                     newViewDate = selectedDate;
                 }
-                
+
                 dp.update({
                     bsMode: !dp.opts.bsMode,
                     locale: bsMode ? ne : en,
+                    dateFormat: bsMode ? 'yyyy.MM.dd' : 'yyyy/MM/dd',
                     // viewDate: newViewDate
                 });
 
                 dp.setViewDate(newViewDate);
             }
         },
-        
+
     ],
 
     // dateFormat(d) {
@@ -216,7 +256,7 @@ function customPosition({ $datepicker, $target, $pointer, isViewChange, done }) 
     }
 }
 
-window.dp1 = new Datepicker($input1, opts);
+window.dp1 = new window.BSDatepicker($input1, opts);
 
 $bntDestroy.addEventListener('click', dp1.destroy)
 

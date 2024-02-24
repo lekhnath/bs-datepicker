@@ -29,8 +29,7 @@ import './datepickerVars.scss';
 import './datepicker.scss';
 import { ad2bs, bs2ad, daysInMonth, clampBSDate, minADDate, maxADDate, minBSDate, maxBSDate } from './convertDate';
 
-let $body = '',
-    $datepickersContainer = '',
+let $datepickersContainer = '',
     $datepickerOverlay = '',
     containerBuilt = false,
     baseTemplate = '' +
@@ -38,19 +37,16 @@ let $body = '',
         '<div class="air-datepicker--navigation"></div>' +
         '<div class="air-datepicker--content"></div>';
 
-function buildDatepickersContainer(id) {
-    containerBuilt = true;
-
-    $datepickersContainer = createElement({ className: id, id });
-    $body.appendChild($datepickersContainer);
-
-    return $datepickersContainer;
-}
-
-export default class Datepicker {
+export default class BSDatepicker {
     static defaults = defaults
-    static version = '3.1.0'
-    static defaultContainerId = 'air-datepicker-global-container'
+    static version = '3.3.5'
+    static defaultGlobalContainerId = 'air-datepicker-global-container'
+    static buildGlobalContainer(id) {
+        containerBuilt = true;
+
+        $datepickersContainer = createElement({ className: id, id });
+        getEl('body').appendChild($datepickersContainer);
+    }
     constructor(el, opts) {
         this.$el = getEl(el);
 
@@ -61,9 +57,6 @@ export default class Datepicker {
         this.$customContainer = this.opts.container ? getEl(this.opts.container) : false;
         this.$altField = getEl(this.opts.altField || false);
 
-        if (!$body) {
-            $body = getEl('body');
-        }
 
         let { view, startDate } = this.opts;
 
@@ -108,11 +101,19 @@ export default class Datepicker {
                 onlyTimepicker
             }
         } = this;
+        let $body = getEl('body');
+
+        let shouldBuildGlobalContainer =
+            // Check if global container still exist in DOM
+            (!containerBuilt || containerBuilt && $datepickersContainer && !$body.contains($datepickersContainer))
+            && !inline
+            && this.elIsInput
+            && !this.$customContainer;
 
         this._setBsMode(opts.bsMode === false ? false : true);
 
-        if (!containerBuilt && !inline && this.elIsInput) {
-            buildDatepickersContainer(Datepicker.defaultContainerId);
+        if (shouldBuildGlobalContainer) {
+            BSDatepicker.buildGlobalContainer(BSDatepicker.defaultGlobalContainerId);
         }
 
         if (isMobile && !$datepickerOverlay && !treatAsInline) {
@@ -140,6 +141,10 @@ export default class Datepicker {
 
         if (this.opts.visible && !treatAsInline) {
             this.show();
+        }
+
+        if (isMobile && !treatAsInline) {
+            this.$el.setAttribute('readonly', true);
         }
 
         if (treatAsInline) {
@@ -343,7 +348,7 @@ export default class Datepicker {
             this.locale.dateFormat = [this.locale.dateFormat, (timeFormatValidated ? timeFormatValidated : '')].join(separator);
         }
 
-        if (onlyTimepicker) {
+        if (onlyTimepicker && typeof dateFormat !== 'function') {
             this.locale.dateFormat = this.locale.timeFormat;
         }
     }
@@ -393,13 +398,8 @@ export default class Datepicker {
             bsMode = this.bsMode,
             parsedDate = getParsedDate(date, bsMode),
             decade = getDecade(date, bsMode),
-            replacer = Datepicker.replacer,
-            dayPeriod = 'am';
-
-
-        if (this.opts.timepicker && this.timepicker) {
-            dayPeriod = this.timepicker.getDayPeriod(date).dayPeriod;
-        }
+            replacer = BSDatepicker.replacer,
+            dayPeriod = parsedDate.dayPeriod;
 
         let formats = {
             // Time in ms
@@ -716,12 +716,20 @@ export default class Datepicker {
         this._updateLastSelectedDate(newDate);
     }
 
-    clear() {
+    /**
+     * Clears all selected dates
+     * @param {boolean} params.silent  - trigger or not user onSelect event
+     */
+    clear(params = {}) {
         this.selectedDates = [];
         this.rangeDateFrom = false;
         this.rangeDateTo = false;
 
-        this.trigger(consts.eventChangeSelectedDate, { action: consts.actionUnselectDate });
+        this.trigger(consts.eventChangeSelectedDate, { action: consts.actionUnselectDate, silent: params.silent });
+
+        return new Promise((resolve) => {
+            setTimeout(resolve);
+        });
     }
 
     show() {
@@ -1092,7 +1100,9 @@ export default class Datepicker {
 
         this.currentView = view;
 
-        if (this.elIsInput && this.visible) this.setPosition(undefined, true);
+        if (this.elIsInput && this.visible) {
+            this.setPosition(undefined, true);
+        }
 
         // Trigger inner event before new view is inited, to avoid multiple render calls in datepicker body
         this.trigger(consts.eventChangeCurrentView, view);
@@ -1104,7 +1114,9 @@ export default class Datepicker {
                 type: view
             });
 
-            this.$content.appendChild(newView.$el);
+            if (this.shouldUpdateDOM) {
+                this.$content.appendChild(newView.$el);
+            }
         }
 
         // Trigger user event after, to be able to use datepicker api on rendered view
@@ -1364,16 +1376,16 @@ export default class Datepicker {
 
     _onKeyUp = (e) => {
 
-        if(['ArrowUp', 'ArrowLeft', 'ArrowRight', 'ArrowDown', 'Shift', 'Control'].includes(e.key)) {
+        if (['ArrowUp', 'ArrowLeft', 'ArrowRight', 'ArrowDown', 'Shift', 'Control'].includes(e.key)) {
             return;
         }
-        
+
         const dateFormat = this.opts.dateFormat.toLowerCase();
         // const timeFormat = this.opts.timeFormat;
         let value = e.target.value;
         let parsedDate;
 
-        if(!value) {
+        if (!value) {
             this.clear();
             return;
         }
@@ -1382,11 +1394,11 @@ export default class Datepicker {
             'yyyy.mm.dd': /\d{4}\.\d{2}\.\d{2}/,
             'yyyy/mm/dd': /\d{4}\/\d{2}\/\d{2}/,
             'yyyy-mm-dd': /\d{4}-\d{2}-\d{2}/,
-            
+
             'dd.mm.yyyy': /\d{2}\.\d{2}\.\d{4}/,
             'dd/mm/yyyy': /\d{2}\/\d{2}\/\d{4}/,
             'dd-dd-yyyy': /\d{2}-\d{2}-\d{4}/,
-            
+
             'mm.dd.yyyy': /\d{2}\.\d{2}\.\d{4}/,
             'mm/dd/yyyy': /\d{2}\/\d{2}\/\d{4}/,
             'mm-dd-yyyy': /\d{2}-\d{2}-\d{4}/,
@@ -1458,9 +1470,13 @@ export default class Datepicker {
         return daysInMonth(year, month);
     }
 
-    ad2bs = Datepicker.ad2bs
-    bs2ad = Datepicker.bs2ad
-    daysInBSMonth = Datepicker.daysInBSMonth
+    ad2bs = BSDatepicker.ad2bs
+    bs2ad = BSDatepicker.bs2ad
+    daysInBSMonth = BSDatepicker.daysInBSMonth
+
+    get shouldUpdateDOM() {
+        return this.visible || this.treatAsInline;
+    }
 
     get parsedViewDate() {
         return getParsedDate(this.viewDate, this.bsMode);
@@ -1522,4 +1538,4 @@ export default class Datepicker {
     }
 }
 
-withEvents(Datepicker.prototype);
+withEvents(BSDatepicker.prototype);

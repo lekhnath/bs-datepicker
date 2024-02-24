@@ -132,6 +132,7 @@ function Docs({} = {}) {
                                                     month: 'long'
                                                 });
                                             }}
+                                            readonly
                                         />
                                         <Code>{examples.optsDateFormatFunc}</Code>
                                     </Example>
@@ -210,6 +211,7 @@ function Docs({} = {}) {
                                     <Example>
                                         <AirDatepicker
                                             autoClose
+                                            readonly
                                             position={({$target, $datepicker, $pointer}) => {
                                                 let coords = $target.getBoundingClientRect(),
                                                     dpHeight = $datepicker.clientHeight,
@@ -300,6 +302,7 @@ function Docs({} = {}) {
                                     <Example titleId={'example'}>
                                         <AirDatepicker
                                             placeholder={messages.chooseDate}
+                                            readonly
                                             buttons={[
                                                 {
                                                     content: 'Select 2021-07-26',
@@ -427,7 +430,7 @@ function Docs({} = {}) {
                                 <Param name={'onChangeView'} type={'("days | months | years") => void'}>
                                     <Paragraph id={'eventsOnChangeView'} />
                                 </Param>
-                                <Param name={'onRenderCell'} type={'({date, cellType, datepicker}) => {html, classes, disabled}'}>
+                                <Param name={'onRenderCell'} type={'({date, cellType, datepicker}) => {html, classes, disabled, attrs}'}>
                                     <Paragraph id={'eventsOnRenderCell'} />
                                     <Paragraph id={'eventsOnRenderCell2'} />
                                     <Param.List nested>
@@ -440,6 +443,7 @@ function Docs({} = {}) {
                                         <Param name={'html'} type={'string'} definition={'eventsOnRenderCellHtml'}/>
                                         <Param name={'classes'} type={'string'} definition={'eventsOnRenderCellClasses'} />
                                         <Param name={'disabled'} type={'boolean'} definition={'eventsOnRenderCellDisabled'} />
+                                        <Param name={'attrs'} type={'Record<string, string | number | undefined>'} definition={'eventsOnRenderCellAttrs'} />
                                     </Param.List>
                                     <Example>
                                         <Code>{examples.eventsOnRenderCell}</Code>
@@ -451,10 +455,19 @@ function Docs({} = {}) {
                                         <Param name={'isFinished'} type={'boolean'} definition={'eventsOnShowArg'} />
                                     </Param.List>
                                 </Param>
-                                <Param name={'onHide'}>
+                                <Param name={'onHide'} type={'(isFinished) => void'}>
                                     <Paragraph id={'eventsOnHide'} type={'(isFinished) => void'}/>
                                     <Param.List nested>
                                         <Param name={'isFinished'} type={'boolean'} definition={'eventsOnHideArg'} />
+                                    </Param.List>
+                                </Param>
+                                <Param name={'onClickDayName'} type='({dayIndex, datepicker}) => void'>
+                                    <Paragraph id={'eventsOnClickDayName'} values={{
+                                        className: <Code inline>`-clickable-`</Code>
+                                    }} />
+                                    <Param.List nested>
+                                        <Param name={'dayIndex'} type={'index'} definition={'eventsOnClickDayNameDayIndex'} />
+                                        <Param name={'datepicker'} type={'AirDatepicker'} definition={'eventsOnClickDayNameDatepicker'} />
                                     </Param.List>
                                 </Param>
                             </Param.List>

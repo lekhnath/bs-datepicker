@@ -7,7 +7,7 @@
   --adp-font-size: 14px;
   // --adp-width: 246px; // Day cell width will be equal to 34px
   --adp-width: 276px; // Day cell width will be equal to ~39px
-  --adp-z-index: 100;
+  --adp-z-index: 1060;
   --adp-padding: 4px;
   --adp-grid-areas:
     'nav'
@@ -47,6 +47,7 @@
   --adp-nav-color-secondary: var(--adp-color-secondary);
 
   --adp-day-name-color: #ff9a19;
+  --adp-day-name-color-hover: #8ad5f4;
 
   --adp-day-cell-width: 1fr;
   --adp-day-cell-height: 32px;
@@ -58,6 +59,7 @@
   --adp-pointer-offset: 14px;
 
   --adp-cell-border-radius: 4px;
+  --adp-cell-background-color-hover: var(--adp-background-color-hover);
   --adp-cell-background-color-selected: #5cc4ef;
   --adp-cell-background-color-selected-hover: #45bced;
   --adp-cell-background-color-in-range: rgba(92, 196, 239, 0.1);

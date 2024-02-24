@@ -1,9 +1,5 @@
 import {beforeAll, afterEach, describe, test, it, expect} from '@jest/globals';
 import Datepicker from 'datepicker';
-import {isSameDate} from 'utils';
-import en from 'locale/en';
-import de from 'locale/de';
-import consts from 'consts';
 
 let $input, $altInput, dp, $datepicker;
 
@@ -25,16 +21,16 @@ function init(opts) {
     $datepicker = dp.$datepicker;
 }
 
-
 describe('API TESTS', () => {
     describe('selectDate', () => {
-        it('should select one passed date', () => {
+        it('should select one passed date', (done) => {
             let selectedDate = new Date();
             init();
 
-            dp.selectDate(selectedDate);
-
-            expect(dp.selectedDates).toContain(selectedDate);
+            dp.selectDate(selectedDate).then(() => {
+                expect(dp.selectedDates).toContain(selectedDate);
+                done();
+            });
         });
     });
 
@@ -64,6 +60,48 @@ describe('API TESTS', () => {
                     buttons: ['today']
                 });
             }).not.toThrow();
+        });
+
+        test('update `view` when calendar is hidden', () => {
+            init({
+                visible: false
+            });
+            expect(() => {
+                dp.update({
+                    view: 'months'
+                });
+            }
+            ).not.toThrow();
+        });
+    });
+
+    describe('clear', () => {
+        it('should clear all selected dates', (done) => {
+
+            init();
+
+            dp.selectDate(new Date());
+
+            dp.clear().then(() => {
+                expect(dp.selectedDates).toHaveLength(0);
+                expect(dp.$el.value).toBe('');
+                done();
+            });
+        });
+        it('should not trigger onSelect callback when silent is true', (done) => {
+            let selected = false;
+
+            init({
+                selectedDates: [new Date()],
+                onSelect() {
+                    selected = true;
+                }
+            });
+
+            dp.clear({silent: true}).then(() => {
+                expect(selected).toBe(false);
+                done();
+            });
         });
     });
 });

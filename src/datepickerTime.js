@@ -8,7 +8,7 @@ import {
     getParsedDate,
     isSameDate,
     setAttribute,
-    getWordBoundaryRegExp,
+    getWordBoundaryRegExp, getDayPeriodFromHours24,
 } from './utils';
 
 import './datepickerTime.scss';
@@ -188,37 +188,37 @@ export default class DatepickerTime {
      * @param [ampm] {Boolean} - 12 hours mode
      * @returns {{hours: number, dayPeriod: string}}
      */
-    getDayPeriod(date, ampm) {
-        let _date = date,
-            hours = Number(date),
-            bsMode = this.dp.bsMode;
+    // getDayPeriod(date, ampm) {
+    //     let _date = date,
+    //         hours = Number(date),
+    //         bsMode = this.dp.bsMode;
 
-        if (date instanceof Date) {
-            _date = getParsedDate(date, bsMode);
-            hours = Number(_date.hours);
-        }
+    //     if (date instanceof Date) {
+    //         _date = getParsedDate(date, bsMode);
+    //         hours = Number(_date.hours);
+    //     }
 
-        let _ampm = ampm || this.ampm,
-            dayPeriod = 'am';
+    //     let _ampm = ampm || this.ampm,
+    //         dayPeriod = 'am';
 
-        if (_ampm) {
-            switch (true) {
-                case hours === 12:
-                    dayPeriod = 'pm';
-                    break;
-                case hours > 11:
-                    dayPeriod = 'pm';
-                    break;
-            }
+    //     if (_ampm) {
+    //         switch (true) {
+    //             case hours === 12:
+    //                 dayPeriod = 'pm';
+    //                 break;
+    //             case hours > 11:
+    //                 dayPeriod = 'pm';
+    //                 break;
+    //         }
 
-            hours = hours % 12 === 0 ? 12 : hours % 12;
-        }
+    //         hours = hours % 12 === 0 ? 12 : hours % 12;
+    //     }
 
-        return {
-            hours,
-            dayPeriod
-        };
-    }
+    //     return {
+    //         hours,
+    //         dayPeriod
+    //     };
+    // }
 
     updateSliders() {
         setAttribute(this.$hours, {
@@ -297,9 +297,9 @@ export default class DatepickerTime {
     set hours(val) {
         this._hours = val;
 
-        let {hours, dayPeriod} = this.getDayPeriod(val);
+        let {hours, dayPeriod} = getDayPeriodFromHours24(val);
 
-        this.displayHours = hours;
+        this.displayHours = this.ampm ? hours : val;
         this.dayPeriod = dayPeriod;
     }
 

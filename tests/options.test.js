@@ -15,11 +15,11 @@ beforeAll(() => {
     document.body.appendChild($altInput);
 });
 
-afterEach(() => {
-    dp.destroy();
-    dp = false;
-    $datepicker = false;
-});
+function sleep(timeout = 100) {
+    return new Promise((resolve) => {
+        setTimeout(resolve, timeout);
+    });
+}
 
 function init(opts) {
     dp = new Datepicker($input, {visible: true, ...opts});
@@ -119,8 +119,8 @@ describe('OPTIONS TESTS', () => {
         let date = new Date('2021-04-28T23:05'),
             values = {
                 'T': date.getTime().toString(),
-                'aa': 'am',
-                'AA': 'AM',
+                'aa': 'pm',
+                'AA': 'PM',
                 'H': '23',
                 'HH': '23',
                 'm': '5',
@@ -361,9 +361,12 @@ describe('OPTIONS TESTS', () => {
             expect($datepicker.querySelector('[data-action="prev"]')).not.toHaveClass('-disabled-');
         });
         test('"prev" button should be disabled in months view', () => {
+            let minDate = new Date('2021-06-27');
+
             init({
+                startDate: minDate,
                 view: 'months',
-                minDate: new Date('2021-06-27'),
+                minDate,
             });
 
             expect($datepicker.querySelector('[data-action="prev"]')).toHaveClass('-disabled-');
@@ -480,6 +483,119 @@ describe('OPTIONS TESTS', () => {
             dp.selectDate(date2);
 
             expect(dp.visible).toBe(false);
+        });
+    });
+
+    describe('onRenderCell', () => {
+        it('should change cell class names', () => {
+            init({
+                inline: true,
+                onRenderCell() {
+                    return {
+                        classes: 'custom-cell-class'
+                    };
+                }
+            });
+
+            let cell = $datepicker.querySelector('.air-datepicker-cell');
+
+            expect(cell.classList.contains('custom-cell-class')).toBe(true);
+        });
+
+        it('should be able to disable cell', () => {
+            init({
+                startDate: '2022.09.01',
+                inline: true,
+                onRenderCell({date}) {
+                    if (date.getDate() === 8) {
+                        return {
+                            disabled: true
+                        };
+                    }
+                }
+            });
+
+            let cell = dp.getCell('2022.09.08');
+
+            expect(cell.classList.contains('-disabled-')).toBe(true);
+        });
+
+        it('should be able to change cell html', () => {
+            init({
+                inline: true,
+                onRenderCell() {
+                    return {
+                        html: '<div>Custom content</div>'
+                    };
+                }
+            });
+
+            let cell = $datepicker.querySelector('.air-datepicker-cell');
+            expect(cell.textContent).toBe('Custom content');
+        });
+
+        it('should be able to change cell html and not affect selecting dates', () => {
+            init({
+                inline: true,
+                onRenderCell() {
+                    return {
+                        html: '<div class="custom-cell">Custom content</div>'
+                    };
+                }
+            });
+
+            let cell = $datepicker.querySelector('.custom-cell');
+            expect(() => {
+                cell.click();
+            }).not.toThrow();
+        });
+
+        it('should be able to add custom attributes to cells', () => {
+            init({
+                inline: true,
+                onRenderCell() {
+                    return {
+                        attrs: {
+                            'data-custom-attr': 'ok'
+                        }
+                    };
+                }
+            });
+
+            let cell = $datepicker.querySelector('[data-custom-attr="ok"]');
+
+            expect(cell).toBeTruthy();
+        });
+    });
+
+    describe('selectedDates', () => {
+        it('should select dates on init', async (done) => {
+            const date = new Date('2022-12-08');
+            init({
+                visible: false,
+                selectedDates: [date]
+            });
+
+            // As selecting date is a little bit async, we'll wait here until
+            // values will be changed
+            await sleep();
+
+            expect(dp.$el).toHaveValue('08.12.2022');
+            expect(dp.selectedDates).toHaveLength(1);
+            done();
+        });
+
+        it('should select dates with time on init with correct day period', async () => {
+            const date = new Date('2022-12-08 23:21');
+            init({
+                visible: false,
+                timepicker: true,
+                locale: en,
+                selectedDates: [date]
+            });
+
+            await sleep();
+            expect(dp.$el).toHaveValue('12/08/2022 11:21 pm');
         });
     });
 });
