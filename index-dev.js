@@ -1,6 +1,7 @@
 /* eslint-disable */
 
-import BSDatepicker from 'datepicker';
+import BSDatepicker from 'datepicker'; // please refer to webpack module resolution config for more info
+import { ad2bs } from './src';
 import { closest, getWordBoundaryRegExp, parseDateString } from './src/utils';
 import en from 'locale/en';
 import ne from 'locale/ne';
@@ -17,7 +18,9 @@ let selected = false;
 
 window.BSDatepicker = BSDatepicker;
 
-import { ad2bs, bs2ad } from './src/convertDate';
+
+console.log(ad2bs(mDate));
+
 
 // console.log('AD -> BS', ad2bs(new Date(1992, 4, 30)));
 // console.log('AD -> BS', ad2bs(new Date()));
@@ -38,11 +41,11 @@ import { ad2bs, bs2ad } from './src/convertDate';
 // console.log('BS -> AD', bs2ad(2079, 1, 2));
 // console.log('BS -> AD', bs2ad(2079, 1, 1));
 
-// console.log(Datepicker.replacer("2049-12-12", getWordBoundaryRegExp('yyyy-mm-dd')));
+// console.log(BSDatepicker.replacer("2049-12-12", getWordBoundaryRegExp('yyyy-mm-dd')));
 
-console.log(parseDateString("2079-11-32", "yyyy.mm.dd"));
-console.log(parseDateString("12/31/2022", "mm/dd/yyyy"));
-console.log(parseDateString("31-12-2022", "dd/mm/yyyy"));
+// console.log(parseDateString("2079-11-32", "yyyy.mm.dd"));
+// console.log(parseDateString("12/31/2022", "mm/dd/yyyy"));
+// console.log(parseDateString("31-12-2022", "dd/mm/yyyy"));
 
 
 // newopts = {
@@ -84,7 +87,7 @@ let opts = {
     inline: false,
     visible: false,
     // locale: en,
-    timepicker: true,
+    // timepicker: true,
     // container: '.input-wrap',
     // timepicker: true,
     // maxDate: mDate,

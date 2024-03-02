@@ -1,4 +1,4 @@
-import { isDateBigger, isDateSmaller, getLeadingZeroNum, copyDate } from "./utils";
+import { isDateBigger, isDateSmaller, getLeadingZeroNum } from "./utils";
 
 function sum(list) {
     return (list || []).reduce((a, b) => a + b, 0);
@@ -54,8 +54,8 @@ export function ad2bs(date) {
     }
 
     let result = {
-        year: bs_year, 
-        month: bs_month, 
+        year: bs_year,
+        month: bs_month,
         date: bs_day,
     }
 
@@ -66,7 +66,7 @@ export function bs2ad(bsYear, bsMonth, bsDate) {
 
     let [year, month, date] = fixBsDate(bsYear, bsMonth, bsDate);
 
-    if(month < 1 || month > 12) {
+    if (month < 1 || month > 12) {
         throw new Error(`Invalid BS date: ${bsYear}-${bsMonth}-${bsDate}`);
     }
 
@@ -83,7 +83,7 @@ export function bs2ad(bsYear, bsMonth, bsDate) {
     )
 
     days_since_begining += date;
-    
+
     timestamp = initialTimestamp + (days_since_begining * 86400 * 1000);
 
     return dateFromDate(new Date(timestamp));
@@ -93,7 +93,7 @@ function fixYearAndMonth(year, month) {
     let monthSign;
     let yearFactor;
 
-    if(month <= 0) {
+    if (month <= 0) {
         yearFactor = Math.ceil((Math.abs(month) + 1) / 12);
         monthSign = -1;
         month = (month + (12 * yearFactor));
@@ -102,13 +102,13 @@ function fixYearAndMonth(year, month) {
         yearFactor = Math.floor((month - 1) / 12);
         month = ((month - 1) % 12) + 1;
     }
-    
+
     if (month === 0) {
         month = 12;
         yearFactor += 1;
     }
 
-    if(monthSign == 1) {
+    if (monthSign == 1) {
         year += yearFactor;
     } else {
         year -= yearFactor;
@@ -122,9 +122,9 @@ function fixBsDate(year, month, date) {
 
     let mashanta = daysInMonth(year, month);
 
-    if(date > mashanta) {
+    if (date > mashanta) {
         return fixBsDate(year, month + 1, date - mashanta);
-    } else if( date <= 0 ) {
+    } else if (date <= 0) {
         let mashanta = daysInMonth(year, month - 1);
         return fixBsDate(year, month - 1, mashanta - Math.abs(date));
     }
@@ -159,7 +159,7 @@ export function clampBSDate(year, month, date) {
     const [maxYear, maxMonth, maxDate] = maxBSDate();
     const [minYear, minMonth, minDate] = minBSDate();
 
-    if(
+    if (
         (year > maxYear) ||
         (year == maxYear && month > maxMonth) ||
         (year == maxYear && maonth == maxMonth && date > maxDate)
@@ -167,7 +167,7 @@ export function clampBSDate(year, month, date) {
         return [maxYear, maxMonth, maxDate];
     }
 
-    if(
+    if (
         (year < minYear) ||
         (year == minYear && month < minMonth) ||
         (year == minYear && month == minMonth && date < minDate)
