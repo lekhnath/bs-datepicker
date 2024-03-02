@@ -46,8 +46,8 @@
     "webpack-dev-server": "^4.7.0"
   },
   "description": "Lightweight, dependency free, fast, customizable datepicker written in pure JavaScript. \r ![bs datepicker image](https://github.com/t1m0n/air-datepicker/raw/master/docs/img/promo-img.png)",
-  "main": "air-datepicker.js",
-  "types": "air-datepicker.d.ts",
+  "main": "bs-datepicker.js",
+  "types": "bs-datepicker.d.ts",
   "module": "index.es.js",
   "repository": {
     "type": "git",
