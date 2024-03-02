@@ -45,13 +45,13 @@
     "webpack-cli": "^4.9.1",
     "webpack-dev-server": "^4.7.0"
   },
-  "description": "Lightweight, dependency free, fast, customizable datepicker written in pure JavaScript. \r ![air datepicker image](https://github.com/t1m0n/bs-datepicker/raw/master/docs/img/promo-img.png)",
+  "description": "Lightweight, dependency free, fast, customizable datepicker written in pure JavaScript. \r ![bs datepicker image](https://github.com/t1m0n/bs-datepicker/raw/master/docs/img/promo-img.png)",
   "main": "bs-datepicker.js",
   "types": "bs-datepicker.d.ts",
   "module": "index.es.js",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/t1m0n/bs-datepicker.git"
+    "url": "git+https://gitlab.com/lekhnathrijal/bs-datepicker.git"
   },
   "browserslist": [
     "defaults",
@@ -62,12 +62,21 @@
     "plain js datepicker",
     "calendar",
     "timepicker",
-    "lightweight"
+    "lightweight",
+    "Nepali datepicker",
+    "Nepali date system",
+    "Bikram Samvat",
+    "BS",
+    "BS Date",
+    "BS Datepicker",
+    "Nepali date",
+    "Nepali calendar",
+    "BS calendar"
   ],
-  "author": "t1m0n <t1m0n.tr@gmail.com>",
+  "author": "t1m0n <t1m0n.tr@gmail.com>, Lekhnath Rijal<mail@lekhnathrijal.com.np>",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/t1m0n/bs-datepicker/issues"
+    "url": "https://gitlab.com/lekhnathrijal/bs-datepicker/-/issues"
   },
-  "homepage": "https://bs-datepicker.com"
+  "homepage": "https://lekhnathrijal.com.np/bs-datepicker"
 }
