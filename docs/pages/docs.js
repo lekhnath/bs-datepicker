@@ -4,13 +4,13 @@ import ContentGrid from 'components/layout/contentGrid';
 import PageTitle from 'components/pageTitle';
 import Section from 'components/section';
 import NavBar from 'components/navBar';
-import Param, {ParamType} from 'components/param';
+import Param, { ParamType } from 'components/param';
 import Example from 'components/example';
-import AirDatepicker from 'components/airDatepicker';
+import BSDatepicker from 'components/airDatepicker';
 import Code from 'components/code';
 import Paragraph from 'components/common/paragraph';
 import * as examples from 'examples/commonExamples';
-import {FormattedMessage, useIntl} from 'react-intl';
+import { FormattedMessage, useIntl } from 'react-intl';
 import Link from 'components/common/link';
 import DList from 'components/common/dList';
 import ruLocaleText from 'examples/locales/ru';
@@ -28,9 +28,9 @@ import {
 const trueField = (() => <Code inline>{'true'}</Code>)();
 const UnicodeStandardLink = <Link href={'https://www.unicode.org/reports/tr35/tr35-dates.html#Date_Field_Symbol_Table'} target={'_blank'}>Unicode Technical Standard #35</Link>;
 
-function Docs({} = {}) {
-    let {messages, locale} = useIntl();
-    let {pageTitle} = usePageTitle('navDoc');
+function Docs({ } = {}) {
+    let { messages, locale } = useIntl();
+    let { pageTitle } = usePageTitle('navDoc');
 
     return (
         <div className='docs'>
@@ -43,7 +43,7 @@ function Docs({} = {}) {
                     <main role='main'>
                         <PageTitle titleId='navDoc' />
                         <Section>
-                            <Paragraph id={'docsIntro'}/>
+                            <Paragraph id={'docsIntro'} />
                         </Section>
                         <Section title='docsOptionsTitle'>
                             <Param.List>
@@ -57,7 +57,7 @@ function Docs({} = {}) {
                                     <Paragraph
                                         id='optsLocale'
                                         values={{
-                                            dir: <Code inline>{'air-datepicker/locale/'}</Code>
+                                            dir: <Code inline>{'bs-datepicker/locale/'}</Code>
                                         }}
                                     />
                                     <Paragraph
@@ -71,10 +71,10 @@ function Docs({} = {}) {
                                     </Example>
                                 </Param>
                                 <Param name='startDate' type='Date | string | number' defaultValue='new Date()'>
-                                    <Paragraph id='optsStartDate'/>
+                                    <Paragraph id='optsStartDate' />
                                 </Param>
                                 <Param name='firstDay' type='number'>
-                                    <Paragraph id='optsFirstDay'/>
+                                    <Paragraph id='optsFirstDay' />
                                 </Param>
                                 <Param name='weekends' type='array' defaultValue='[6, 0]'>
                                     <Paragraph
@@ -85,10 +85,10 @@ function Docs({} = {}) {
                                     />
                                 </Param>
                                 <Param name='isMobile' type='boolean' defaultValue='false'>
-                                    <Paragraph id='optsIsMobile' values={{trueField}} />
+                                    <Paragraph id='optsIsMobile' values={{ trueField }} />
                                 </Param>
                                 <Param name='visible' type='boolean' defaultValue='false'>
-                                    <Paragraph id='optsVisible' values={{trueField}} />
+                                    <Paragraph id='optsVisible' values={{ trueField }} />
                                 </Param>
                                 <Param name='dateFormat' type={'string | (date) => string'} defaultValue={'""'} >
                                     <Paragraph
@@ -122,9 +122,9 @@ function Docs({} = {}) {
                                         <DList.Item value={'yyyy1'} definition={'optsDateFormatyyyy1'} />
                                         <DList.Item value={'yyyy2'} definition={'optsDateFormatyyyy2'} />
                                     </DList>
-                                    <Paragraph id='optsDateFormatFuncNote'/>
+                                    <Paragraph id='optsDateFormatFuncNote' />
                                     <Example>
-                                        <AirDatepicker
+                                        <BSDatepicker
                                             dateFormat={(date) => {
                                                 return date.toLocaleString('ja', {
                                                     year: 'numeric',
@@ -170,7 +170,7 @@ function Docs({} = {}) {
                                 <Param name={'selectedDates'} type={'Date[] | string[] | number[]'} defaultValue={'false'}>
                                     <Paragraph id={'optsSelectedDates'} />
                                     <Example>
-                                        <AirDatepicker
+                                        <BSDatepicker
                                             inline
                                             multipleDates
                                             startDate={new Date('2021-07-20')}
@@ -183,7 +183,7 @@ function Docs({} = {}) {
                                     <Paragraph
                                         id={'optsContainer'}
                                         values={{
-                                            className: <Code language={'css'} inline>{'.air-datepicker-global-container'}</Code>
+                                            className: <Code language={'css'} inline>{'.bs-datepicker-global-container'}</Code>
                                         }}
                                     />
                                 </Param>
@@ -209,10 +209,10 @@ function Docs({} = {}) {
                                     }} />
                                     <Paragraph id='optsPosition5' />
                                     <Example>
-                                        <AirDatepicker
+                                        <BSDatepicker
                                             autoClose
                                             readonly
-                                            position={({$target, $datepicker, $pointer}) => {
+                                            position={({ $target, $datepicker, $pointer }) => {
                                                 let coords = $target.getBoundingClientRect(),
                                                     dpHeight = $datepicker.clientHeight,
                                                     dpWidth = $datepicker.clientWidth;
@@ -247,19 +247,19 @@ function Docs({} = {}) {
                                 <Param name={'showOtherMonths'} type={'boolean'} defaultValue={'true'}>
                                     <Paragraph
                                         id={'optsShowOtherMonths'}
-                                        values={{trueField}}
+                                        values={{ trueField }}
                                     />
                                 </Param>
                                 <Param name={'selectOtherMonths'} type={'boolean'} defaultValue={'true'}>
                                     <Paragraph
                                         id={'optsSelectOtherMonths'}
-                                        values={{trueField}}
+                                        values={{ trueField }}
                                     />
                                 </Param>
                                 <Param name={'moveToOtherMonthsOnSelect'} type={'boolean'} defaultValue={'true'}>
                                     <Paragraph
                                         id={'optsMoveToOtherMonthsOnSelect'}
-                                        values={{trueField}}
+                                        values={{ trueField }}
                                     />
                                 </Param>
                                 <Param name={'minDate'} type={'Date | string | number'} defaultValue={'""'}>
@@ -272,11 +272,11 @@ function Docs({} = {}) {
                                     <Paragraph id={'optsDisableNavWhenOutOfRange'} />
                                     <Paragraph
                                         id={'optsDisableNavWhenOutOfRange2'}
-                                        values={{trueField}}
+                                        values={{ trueField }}
                                     />
                                 </Param>
                                 <Param name={'multipleDates'} type={'boolean | number'} defaultValue={'false'}>
-                                    <Paragraph id={'optsMultipleDates'} values={{trueField}} />
+                                    <Paragraph id={'optsMultipleDates'} values={{ trueField }} />
                                 </Param>
                                 <Param name={'multipleDatesSeparator'} type={'string'} defaultValue={'", "'}>
                                     <Paragraph id={'optsMultipleDatesSeparator'} />
@@ -287,7 +287,7 @@ function Docs({} = {}) {
                                     }} />
                                 </Param>
                                 <Param name={'dynamicRange'} type={'boolean'} defaultValue={'true'}>
-                                    <Paragraph id={'optsDynamicRange'} values={{trueField}} />
+                                    <Paragraph id={'optsDynamicRange'} values={{ trueField }} />
                                 </Param>
                                 <Param name={'buttons'} type={'string | string[] | object | object[] | false'} defaultValue={'false'}>
                                     <Paragraph id={'optsButtons'} />
@@ -296,11 +296,11 @@ function Docs({} = {}) {
                                         <DList.Item value='today' definition='optsButtonsToday' />
                                         <DList.Item value='clear' definition='optsButtonsClear' />
                                     </DList>
-                                    <Paragraph id='optsButtons3'/>
+                                    <Paragraph id='optsButtons3' />
                                     <Code language='typescript'>{examples.optsButtonsShape}</Code>
-                                    <Section.SubTitle titleId='optsButtons4'/>
+                                    <Section.SubTitle titleId='optsButtons4' />
                                     <Example titleId={'example'}>
-                                        <AirDatepicker
+                                        <BSDatepicker
                                             placeholder={messages.chooseDate}
                                             readonly
                                             buttons={[
@@ -321,16 +321,16 @@ function Docs({} = {}) {
                                 <Param name={'monthsField'} type={'string'} defaultValue={'"monthsShort"'}>
                                     <Paragraph id={'optsMonthsField'} values={{
                                         months: <Code isFieldName inline>{'months'}</Code>
-                                    }}/>
+                                    }} />
                                 </Param>
                                 <Param name='showEvent' type={'string'} defaultValue={'"focus"'}>
                                     <Paragraph id={'optsShowEvent'} />
                                 </Param>
                                 <Param name='autoClose'>
-                                    <Paragraph id={'optsAutoClose'} values={{trueField}} />
+                                    <Paragraph id={'optsAutoClose'} values={{ trueField }} />
                                 </Param>
                                 <Param name='prevHtml' type={'string'} defaultValue={'"<svg><path d="M 17,12 l -5,5 l 5,5"></path></svg>"'} >
-                                    <Paragraph id={'optsPrevHtml'}  />
+                                    <Paragraph id={'optsPrevHtml'} />
                                 </Param>
 
                                 <Param name='nextHtml' type={'string'} defaultValue={'"<svg><path d="M 14,12 l 5,5 l -5,5"></path></svg>"'}>
@@ -352,10 +352,10 @@ function Docs({} = {}) {
                                 </Param>
 
                                 <Param name={'timepicker'} type={'boolean'} defaultValue={'false'}>
-                                    <Paragraph id={'optsTimepicker'}/>
+                                    <Paragraph id={'optsTimepicker'} />
                                 </Param>
                                 <Param name={'onlyTimepicker'} type={'boolean'} defaultValue={'false'}>
-                                    <Paragraph id={'optsOnlyTimepicker'}/>
+                                    <Paragraph id={'optsOnlyTimepicker'} />
                                 </Param>
                                 <Param name={'dateTimeSeparator'} type={'string'} defaultValue={'" "'}>
                                     <Paragraph id={'optsDateTimeSeparator'} />
@@ -381,22 +381,22 @@ function Docs({} = {}) {
                                     </DList>
                                 </Param>
                                 <Param name={'minHours'} type={'number'} defaultValue={'0'}>
-                                    <Paragraph id={'optsMinHours'}/>
+                                    <Paragraph id={'optsMinHours'} />
                                 </Param>
                                 <Param name={'maxHours'} type={'number'} defaultValue={'24'}>
-                                    <Paragraph id={'optsMaxHours'}/>
+                                    <Paragraph id={'optsMaxHours'} />
                                 </Param>
                                 <Param name={'minMinutes'} type={'number'} defaultValue={'0'}>
-                                    <Paragraph id={'optsMinMinutes'}/>
+                                    <Paragraph id={'optsMinMinutes'} />
                                 </Param>
                                 <Param name={'maxMinutes'} type={'number'} defaultValue={'59'}>
-                                    <Paragraph id={'optsMaxMinutes'}/>
+                                    <Paragraph id={'optsMaxMinutes'} />
                                 </Param>
                                 <Param name={'hoursStep'} type={'number'} defaultValue={'1'}>
-                                    <Paragraph id={'optsHoursStep'}/>
+                                    <Paragraph id={'optsHoursStep'} />
                                 </Param>
                                 <Param name={'minutesStep'} type={'number'} defaultValue={'1'}>
-                                    <Paragraph id={'optsMinutesStep'}/>
+                                    <Paragraph id={'optsMinutesStep'} />
                                 </Param>
                             </Param.List>
                         </Section>
@@ -412,15 +412,15 @@ function Docs({} = {}) {
                         <Section title={'eventsTitle'}>
                             <Param.List>
                                 <Param name={'onSelect'} type={'({date, formattedDate, datepicker}) => void'}>
-                                    <Paragraph id={'eventsOnSelect'}/>
+                                    <Paragraph id={'eventsOnSelect'} />
                                     <Param.List nested>
-                                        <Param name={'date'} type={'Date | Date[]'} definition={'eventsOnSelectDate'}/>
+                                        <Param name={'date'} type={'Date | Date[]'} definition={'eventsOnSelectDate'} />
                                         <Param name={'formattedDate'} type={'string | string[]'} definition={'eventsOnSelectFormattedDate'} />
-                                        <Param name={'datepicker'} type={'AirDatepicker'} definition={'eventsOnSelectAirDatepicker'} />
+                                        <Param name={'datepicker'} type={'BSDatepicker'} definition={'eventsOnSelectBSDatepicker'} />
                                     </Param.List>
                                 </Param>
                                 <Param name={'onChangeViewDate'} type={'({month, year, decade}) => void'}>
-                                    <Paragraph id={'eventsOnChangeViewDate'}/>
+                                    <Paragraph id={'eventsOnChangeViewDate'} />
                                     <Param.List nested>
                                         <Param name={'month'} type={'number'} definition={'eventsOnChangeViewDateMonth'} />
                                         <Param name={'year'} type={'number'} definition={'eventsOnChangeViewDateYear'} />
@@ -434,13 +434,13 @@ function Docs({} = {}) {
                                     <Paragraph id={'eventsOnRenderCell'} />
                                     <Paragraph id={'eventsOnRenderCell2'} />
                                     <Param.List nested>
-                                        <Param name={'date'} type={'Date'} definition={'eventsOnRenderCellDate'}/>
+                                        <Param name={'date'} type={'Date'} definition={'eventsOnRenderCellDate'} />
                                         <Param name={'cellType'} type={'"day | month | year"'} definition={'eventsOnRenderCellCellType'} />
-                                        <Param name={'datepicker'} type={'AirDatepicker'} definition={'eventsOnRenderCellDatepicker'} />
+                                        <Param name={'datepicker'} type={'BSDatepicker'} definition={'eventsOnRenderCellDatepicker'} />
                                     </Param.List>
                                     <Paragraph id={'eventsOnRenderCell3'} />
                                     <Param.List nested>
-                                        <Param name={'html'} type={'string'} definition={'eventsOnRenderCellHtml'}/>
+                                        <Param name={'html'} type={'string'} definition={'eventsOnRenderCellHtml'} />
                                         <Param name={'classes'} type={'string'} definition={'eventsOnRenderCellClasses'} />
                                         <Param name={'disabled'} type={'boolean'} definition={'eventsOnRenderCellDisabled'} />
                                         <Param name={'attrs'} type={'Record<string, string | number | undefined>'} definition={'eventsOnRenderCellAttrs'} />
@@ -450,13 +450,13 @@ function Docs({} = {}) {
                                     </Example>
                                 </Param>
                                 <Param name={'onShow'} type={'(isFinished) => void'}>
-                                    <Paragraph id={'eventsOnShow'}/>
+                                    <Paragraph id={'eventsOnShow'} />
                                     <Param.List nested>
                                         <Param name={'isFinished'} type={'boolean'} definition={'eventsOnShowArg'} />
                                     </Param.List>
                                 </Param>
                                 <Param name={'onHide'} type={'(isFinished) => void'}>
-                                    <Paragraph id={'eventsOnHide'} type={'(isFinished) => void'}/>
+                                    <Paragraph id={'eventsOnHide'} type={'(isFinished) => void'} />
                                     <Param.List nested>
                                         <Param name={'isFinished'} type={'boolean'} definition={'eventsOnHideArg'} />
                                     </Param.List>
@@ -467,7 +467,7 @@ function Docs({} = {}) {
                                     }} />
                                     <Param.List nested>
                                         <Param name={'dayIndex'} type={'index'} definition={'eventsOnClickDayNameDayIndex'} />
-                                        <Param name={'datepicker'} type={'AirDatepicker'} definition={'eventsOnClickDayNameDatepicker'} />
+                                        <Param name={'datepicker'} type={'BSDatepicker'} definition={'eventsOnClickDayNameDatepicker'} />
                                     </Param.List>
                                 </Param>
                             </Param.List>

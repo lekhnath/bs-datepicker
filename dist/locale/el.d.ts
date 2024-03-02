@@ -1,6 +1,6 @@
-declare module 'air-datepicker/locale/el' {
-    import {AirDatepickerLocale} from 'air-datepicker';
-    const el: AirDatepickerLocale;
+declare module 'bs-datepicker/locale/el' {
+    import {BSDatepicker} from 'bs-datepicker';
+    const el: BSDatepicker;
 
-    export default el;
-}
+        export default el;
+            }

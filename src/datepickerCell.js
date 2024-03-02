@@ -13,7 +13,7 @@ import { ad2bs, bs2ad } from './convertDate';
 import './datepickerCell.scss';
 
 export default class DatepickerCell {
-    constructor({type, date, dp, opts, body} = {}) {
+    constructor({ type, date, dp, opts, body } = {}) {
         this.type = type;
         this.singleType = this.type.slice(0, -1); // days -> day etc.'`
         this.date = date;
@@ -26,7 +26,7 @@ export default class DatepickerCell {
     }
 
     init() {
-        let {range, onRenderCell} = this.opts;
+        let { range, onRenderCell } = this.opts;
 
         if (onRenderCell) {
             this.customData = onRenderCell({
@@ -58,7 +58,7 @@ export default class DatepickerCell {
     }
 
     _createElement() {
-        let {year, month, date} = getParsedDate(this.date, this.dp.bsMode);
+        let { year, month, date } = getParsedDate(this.date, this.dp.bsMode);
         let extraAttrs = this.customData?.attrs || {};
 
         let monthName = this.dp.locale[this.opts.monthsField][
@@ -82,14 +82,14 @@ export default class DatepickerCell {
     _getClassName() {
         let bsMode = this.dp.bsMode;
         let currentDate = new Date();
-        let {selectOtherMonths, selectOtherYears} = this.opts;
-        let {minDate, maxDate} = this.dp;
-        let {day} = getParsedDate(this.date, bsMode);
+        let { selectOtherMonths, selectOtherYears } = this.opts;
+        let { minDate, maxDate } = this.dp;
+        let { day } = getParsedDate(this.date, bsMode);
         let isOutOfMinMaxRange = this._isOutOfMinMaxRange();
         let disabled = this.customData?.disabled;
 
         let classNameCommon = classNames(
-            'air-datepicker-cell',
+            'bs-datepicker-cell',
             `-${this.singleType}-`, // days -> day etc.'`
             {
                 '-current-': isSameDate(currentDate, this.date, this.type, bsMode),
@@ -125,8 +125,8 @@ export default class DatepickerCell {
 
     _getHtml() {
         let bsMode = this.dp.bsMode;
-        let {year, month, date} = getParsedDate(this.date, bsMode);
-        let {showOtherMonths, showOtherYears} = this.opts;
+        let { year, month, date } = getParsedDate(this.date, bsMode);
+        let { showOtherMonths, showOtherYears } = this.opts;
 
         if (this.customData?.html) {
             return this.customData.html;
@@ -147,9 +147,9 @@ export default class DatepickerCell {
     }
 
     _isOutOfMinMaxRange() {
-        let {minDate, maxDate, bsMode} = this.dp;
-        let {type, date: cellDate} = this;
-        let {month, year, date} = getParsedDate(cellDate, bsMode);
+        let { minDate, maxDate, bsMode } = this.dp;
+        let { type, date: cellDate } = this;
+        let { month, year, date } = getParsedDate(cellDate, bsMode);
         let isDay = type === consts.days;
         let isYear = type === consts.years;
 
@@ -159,20 +159,20 @@ export default class DatepickerCell {
 
         let cellMinDate, cellMaxDate;
 
-        if(bsMode) {
+        if (bsMode) {
             let minDateBs = minDate && ad2bs(minDate);
             let maxDateBs = maxDate && ad2bs(maxDate);
             cellMinDate = minDate
                 ? bs2ad(
-                    year, 
-                    isYear ? minDateBs.month : month, 
+                    year,
+                    isYear ? minDateBs.month : month,
                     isDay ? date : minDateBs.date
                 )
                 : false;
             cellMaxDate = maxDate
                 ? bs2ad(
-                    year, 
-                    isYear ? maxDateBs.month : month, 
+                    year,
+                    isYear ? maxDateBs.month : month,
                     isDay ? date : maxDateBs.date
                 )
                 : false;
@@ -223,7 +223,7 @@ export default class DatepickerCell {
     }
 
     _handleRangeStatus() {
-        let {rangeDateFrom, rangeDateTo, bsMode} = this.dp;
+        let { rangeDateFrom, rangeDateTo, bsMode } = this.dp;
         let classes = classNames({
             '-in-range-': rangeDateFrom && rangeDateTo && isDateBetween(this.date, rangeDateFrom, rangeDateTo),
             '-range-from-': rangeDateFrom && isSameDate(this.date, rangeDateFrom, this.type, bsMode),

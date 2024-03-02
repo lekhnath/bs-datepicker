@@ -2,20 +2,21 @@
     Datepicker nav
    ------------------------------------------------- */
 
-.air-datepicker-nav {
+.bs-datepicker-nav {
   display: flex;
   justify-content: space-between;
-  border-bottom: 1px solid var(--adp-border-color-inner);
-  min-height: var(--adp-nav-height);
-  padding: var(--adp-padding);
+  border-bottom: 1px solid var(--bsdp-border-color-inner);
+  min-height: var(--bsdp-nav-height);
+  padding: var(--bsdp-padding);
   box-sizing: content-box;
 
   .-only-timepicker- & {
     display: none;
   }
 }
-.air-datepicker-nav--title,
-.air-datepicker-nav--action {
+
+.bs-datepicker-nav--title,
+.bs-datepicker-nav--action {
   display: flex;
   cursor: pointer;
   align-items: center;
@@ -25,17 +26,17 @@
 /*  Navigation action
    ------------------------------------------------- */
 
-.air-datepicker-nav--action {
-  width: var(--adp-nav-action-size);
-  border-radius: var(--adp-border-radius);
+.bs-datepicker-nav--action {
+  width: var(--bsdp-nav-action-size);
+  border-radius: var(--bsdp-border-radius);
   user-select: none;
 
   &:hover {
-    background: var(--adp-background-color-hover);
+    background: var(--bsdp-background-color-hover);
   }
 
   &:active {
-    background: var(--adp-background-color-active);
+    background: var(--bsdp-background-color-active);
   }
 
   &.-disabled- {
@@ -49,7 +50,7 @@
 
   path {
     fill: none;
-    stroke: var(--adp-nav-arrow-color);
+    stroke: var(--bsdp-nav-arrow-color);
     stroke-width: 2px;
   }
 }
@@ -57,22 +58,22 @@
 /*  Navigation title
    ------------------------------------------------- */
 
-.air-datepicker-nav--title {
-  border-radius: var(--adp-border-radius);
+.bs-datepicker-nav--title {
+  border-radius: var(--bsdp-border-radius);
   padding: 0 8px;
 
   i {
     font-style: normal;
-    color: var(--adp-nav-color-secondary);
+    color: var(--bsdp-nav-color-secondary);
     margin-left: .3em;
   }
 
   &:hover {
-    background: var(--adp-background-color-hover);
+    background: var(--bsdp-background-color-hover);
   }
 
   &:active {
-    background: var(--adp-background-color-active);
+    background: var(--bsdp-background-color-active);
   }
 
   &.-disabled- {
@@ -80,5 +81,3 @@
     background: none;
   }
 }
-
-

@@ -3,7 +3,7 @@ const path = require('path');
 const dev = process.env.NODE_ENV === 'development' || !process.env.NODE_ENV;
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
-const NAME = 'air-datepicker-bs';
+const NAME = 'bs-datepicker';
 
 //  Plugins
 // -------------------------------------------------
@@ -47,7 +47,7 @@ let config = {
         filename: dev ? 'js/[name].js' : `${NAME}.js`,
         publicPath: '/',
         chunkFilename: 'js/[name].js',
-        library: dev ? undefined : 'AirDatepickerBS',
+        library: dev ? undefined : 'BSDatepickerBS',
         libraryTarget: dev ? undefined : 'umd',
         libraryExport: dev ? undefined : 'default',
         globalObject: 'this',

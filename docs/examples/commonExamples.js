@@ -1,38 +1,38 @@
-let install = `npm i air-datepicker -S`;
+let install = `npm i bs-datepicker -S`;
 
 let basicUsage =
-`import AirDatepicker from 'air-datepicker';
-import 'air-datepicker/air-datepicker.css';
+    `import BSDatepicker from 'bs-datepicker';
+import 'bs-datepicker/bs-datepicker.css';
 
-new AirDatepicker('#my-element'[, options])
+new BSDatepicker('#my-element'[, options])
 `;
 
-let basicInit = `new AirDatepicker('#input');`
+let basicInit = `new BSDatepicker('#input');`
 
 export let basicInitInline =
-`new AirDatepicker('#div');
+    `new BSDatepicker('#div');
 
 // Or init with {inline: true} on <input> or <div> elements
 
-new AirDatepicker('#input', {
+new BSDatepicker('#input', {
     inline: true
 })
 `;
 
 export let basicSelectedDate =
-`new AirDatepicker('#el', {
+    `new BSDatepicker('#el', {
     selectedDates: [new Date()]
 })`;
 
 export let basicMinView =
-`new AirDatepicker('#el', {
+    `new BSDatepicker('#el', {
     view: 'months',
     minView: 'months',
     dateFormat: 'MMMM yyyy'
 })`;
 
 export let basicIsMobile =
-`new AirDatepicker('#el', {
+    `new BSDatepicker('#el', {
     isMobile: true,
     autoClose: true,
 });
@@ -41,15 +41,15 @@ export let basicIsMobile =
 
 
 let rangeOption =
-`new AirDatepicker('#input', {
+    `new BSDatepicker('#input', {
     range: true,
     multipleDatesSeparator: ' - '
 });`
 
 export let rangeMinMax =
-`let dpMin, dpMax;
+    `let dpMin, dpMax;
 
-dpMin = new AirDatepicker('#el1', {
+dpMin = new BSDatepicker('#el1', {
     onSelect({date}) {
         dpMax.update({
             minDate: date
@@ -57,7 +57,7 @@ dpMin = new AirDatepicker('#el1', {
     }
 })
 
-dpMax = new AirDatepicker('#el2', {
+dpMax = new BSDatepicker('#el2', {
     onSelect({date}) {
         dpMin.update({
             maxDate: date
@@ -67,21 +67,21 @@ dpMax = new AirDatepicker('#el2', {
 `
 
 let timeOption =
-`new AirDatepicker('#input', {
+    `new BSDatepicker('#input', {
     timepicker: true,
 });
 `
 export let timeFormatOption =
-`new AirDatepicker('#input', {
+    `new BSDatepicker('#input', {
     timepicker: true,
     timeFormat: 'hh:mm AA'
 });
 `
 
 let customCellExample =
-`let today = new Date();
+    `let today = new Date();
 
-new AirDatepicker('#inline-div', {
+new BSDatepicker('#inline-div', {
     // Handle render process
     onRenderCell({date, cellType}) {
         let dates = [1, 5, 7, 10, 15, 20, 25],
@@ -105,14 +105,14 @@ new AirDatepicker('#inline-div', {
 });
 `
 let customCellExampleCss =
-`.-emoji-cell- {
-    --adp-cell-background-color-selected: #ffb8ff;
-    --adp-cell-background-color-selected-hover: #fda5fd;
+    `.-emoji-cell- {
+    --bsdp-cell-background-color-selected: #ffb8ff;
+    --bsdp-cell-background-color-selected-hover: #fda5fd;
 }
 `
 
 export let customTitleBasicExample =
-`new AirDatepicker('#el', {
+    `new BSDatepicker('#el', {
     navTitles: {
         days: '<strong>yyyy</strong> <i>MMMM</i>',
         months: 'Select month of <strong>yyyy</strong>'    
@@ -121,7 +121,7 @@ export let customTitleBasicExample =
 `
 
 export let customTitleExample = (messages) =>
-`new AirDatepicker('#el', {
+    `new BSDatepicker('#el', {
     navTitles: {
         days(dp) {
             if (dp.selectedDates.length) {
@@ -137,8 +137,8 @@ export let customTitleExample = (messages) =>
 })`
 
 export let timeRangeExample =
-`
-new AirDatepicker({
+    `
+new BSDatepicker({
     inline: true,
     timepicker: true,
     minHours: 9,
@@ -148,20 +148,20 @@ new AirDatepicker({
 `
 
 export let optsLocaleBasic =
-`import AirDatepicker from 'air-datepicker';
-import localeEn from 'air-datepicker/locale/en';
+    `import BSDatepicker from 'bs-datepicker';
+import localeEn from 'bs-datepicker/locale/en';
 
-new AirDatepicker('#el', {
+new BSDatepicker('#el', {
     locale: localeEn
 })
 `
 
 export let optsSelectedDatesExample =
-`import AirDatepicker from 'air-datepicker';
+    `import BSDatepicker from 'bs-datepicker';
 
 let startDate = new Date('2021-07-20');
 
-new AirDatepicker('#el', {
+new BSDatepicker('#el', {
     startDate,
     multipleDates: true,
     selectedDates: [startDate, '2021-07-25', 1626307200000]
@@ -169,7 +169,7 @@ new AirDatepicker('#el', {
 `
 
 export let optsDateFormatFunc =
-`new AirDatepicker('#el', {
+    `new BSDatepicker('#el', {
     dateFormat(date) {
         return date.toLocaleString('ja', {
             year: 'numeric',
@@ -180,7 +180,7 @@ export let optsDateFormatFunc =
 })`
 
 export let optsButtonsShape =
-`ButtonShape = {
+    `ButtonShape = {
     content: string | (dpInstance) => string
     tagName?: string
     className?: string
@@ -190,12 +190,12 @@ export let optsButtonsShape =
 `
 
 export let exampleButtonsBasic =
-`new AirDatepicker('#el', {
+    `new BSDatepicker('#el', {
     buttons: ['today', 'clear']
 })`
 
 export let exampleButtonsAdvance = (messages) =>
-`new AirDatepicker('#el', {
+    `new BSDatepicker('#el', {
     buttons: [
         {
             content(dp) {
@@ -222,7 +222,7 @@ export let exampleButtonsAdvance = (messages) =>
 })`
 
 export let optsButtonsExample =
-`import AirDatepicker from 'air-datepicker';
+    `import BSDatepicker from 'bs-datepicker';
 
 let button = {
     content: 'Select 2021-07-26',
@@ -234,27 +234,27 @@ let button = {
     }
 }
 
-new AirDatepicker('#el', {
+new BSDatepicker('#el', {
     buttons: [button, 'clear'] // Custom button, and pre-installed 'clear' button
 })
 `
 
 export let optsNavTitlesDefaults =
-`let navTitlesDefaults = {
+    `let navTitlesDefaults = {
     days: 'MMMM, <i>yyyy</i>',
     months: 'yyyy',
     years: 'yyyy1 - yyyy2'
 }`
 
 export let optsNavTitlesUsage =
-`new AirDatepicker('#el', {
+    `new BSDatepicker('#el', {
     navTitles: {
         days: '<strong>Choose date</strong> MM, yyyy'
     }
 })`
 
 export let eventsOnRenderCell =
-`new AirDatepicker('#el', {
+    `new BSDatepicker('#el', {
     onRenderCell({date, cellType}) {
         // Disable all 12th dates in month
         if (cellType === 'day') {
@@ -273,13 +273,13 @@ export let eventsOnRenderCell =
 `
 
 export let apiAccess =
-`let dp = new AirDatepicker('#el');
+    `let dp = new BSDatepicker('#el');
 
 dp.show();
 `
 
 export let basicPositionCallback =
-`new AirDatepicker('#el', {
+    `new BSDatepicker('#el', {
     autoClose: true,
     position({$datepicker, $target, $pointer}) {
         let coords = $target.getBoundingClientRect(),
@@ -298,16 +298,16 @@ export let basicPositionCallback =
 `
 
 export let basicPosition =
-`new AirDatepicker('#el', {
+    `new BSDatepicker('#el', {
     position: 'right center'
 })
 `
 
 export let popperjsPosition = (msg) => (
-`import AirDatepicker from 'air-datepicker';
+    `import BSDatepicker from 'bs-datepicker';
 import {createPopper} from '@popperjs/core';
 
-new AirDatepicker('#el', {
+new BSDatepicker('#el', {
     container: '#scroll-container',
     visible: true,
     position({$datepicker, $target, $pointer, done}) {
@@ -348,11 +348,11 @@ new AirDatepicker('#el', {
 );
 
 export let animePosition =
-`import AirDatepicker from 'air-datepicker';
+    `import BSDatepicker from 'bs-datepicker';
 import {createPopper} from '@popperjs/core';
 import anime from 'animejs';
 
-new AirDatepicker('#el', {
+new BSDatepicker('#el', {
     position({$datepicker, $target, $pointer, isViewChange, done}) {
         let popper = createPopper($target, $datepicker, {
             placement: 'bottom',

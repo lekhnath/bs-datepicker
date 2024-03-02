@@ -72,7 +72,7 @@ async function run() {
     try {
         await writeFile(
             path.join(distPath, 'index.es.js'),
-            'import AirDatepicker from \'./air-datepicker-bs\';\nexport default AirDatepicker'
+            'import BSDatepicker from \'./bs-datepicker\';\nexport default BSDatepicker'
         );
         log.success('ES module file created');
     } catch (e) {

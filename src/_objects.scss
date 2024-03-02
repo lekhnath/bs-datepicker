@@ -1,30 +1,31 @@
 %otherMonth {
-  color: var(--adp-color-other-month);
+  color: var(--bsdp-color-other-month);
 
   &:hover {
-    color: var(--adp-color-other-month-hover);
+    color: var(--bsdp-color-other-month-hover);
   }
 
   &.-disabled- {
     &.-focus- {
-      color: var(--adp-color-other-month);
+      color: var(--bsdp-color-other-month);
     }
   }
 
   &.-selected- {
     color: #fff;
-    background: var(--adp-background-color-selected-other-month);
+    background: var(--bsdp-background-color-selected-other-month);
+
     &.-focus- {
-      background: var(--adp-background-color-selected-other-month-focused);
+      background: var(--bsdp-background-color-selected-other-month-focused);
     }
   }
 
   &.-in-range- {
-    background-color: var(--adp-background-color-in-range);
-    color: var(--adp-color);
+    background-color: var(--bsdp-background-color-in-range);
+    color: var(--bsdp-color);
 
     &.-focus- {
-      background-color: var(--adp-background-color-in-range-focused);
+      background-color: var(--bsdp-background-color-in-range-focused);
     }
   }
 

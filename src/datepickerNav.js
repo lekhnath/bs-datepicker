@@ -11,7 +11,7 @@ import './datepickerNav.scss';
 import consts from './consts';
 
 export default class DatepickerNav {
-    constructor({dp, opts}) {
+    constructor({ dp, opts }) {
         this.dp = dp;
         this.opts = opts;
 
@@ -31,7 +31,7 @@ export default class DatepickerNav {
     }
 
     _defineDOM() {
-        this.$title = getEl('.air-datepicker-nav--title', this.$el);
+        this.$title = getEl('.bs-datepicker-nav--title', this.$el);
         this.$prev = getEl('[data-action="prev"]', this.$el);
         this.$next = getEl('[data-action="next"]', this.$el);
     }
@@ -69,12 +69,12 @@ export default class DatepickerNav {
     _createElement() {
         this.$el = createElement({
             tagName: 'nav',
-            className: 'air-datepicker-nav'
+            className: 'bs-datepicker-nav'
         });
     }
 
     _getTitle() {
-        let {dp, opts} = this;
+        let { dp, opts } = this;
         let template = opts.navTitles[dp.currentView];
 
         if (typeof template === 'function') {
@@ -85,11 +85,11 @@ export default class DatepickerNav {
     }
 
     handleNavStatus() {
-        let {disableNavWhenOutOfRange} = this.opts;
-        let {minDate, maxDate, bsMode} = this.dp;
+        let { disableNavWhenOutOfRange } = this.opts;
+        let { minDate, maxDate, bsMode } = this.dp;
         if (!(minDate || maxDate) || !disableNavWhenOutOfRange) return;
 
-        let {year, month} = this.dp.parsedViewDate;
+        let { year, month } = this.dp.parsedViewDate;
         let minDateParsed = minDate ? getParsedDate(minDate, bsMode) : false;
         let maxDateParsed = maxDate ? getParsedDate(maxDate, bsMode) : false;
 
@@ -128,11 +128,11 @@ export default class DatepickerNav {
     }
 
     _resetNavStatus() {
-        removeClass(this.$el.querySelectorAll('.air-datepicker-nav--action'), '-disabled-');
+        removeClass(this.$el.querySelectorAll('.bs-datepicker-nav--action'), '-disabled-');
     }
 
     onClickNav = (e) => {
-        let $item = closest(e.target, '.air-datepicker-nav--action');
+        let $item = closest(e.target, '.bs-datepicker-nav--action');
         if (!$item) return;
 
         let actionName = $item.dataset.action;
@@ -158,16 +158,16 @@ export default class DatepickerNav {
     }
 
     _buildBaseHtml() {
-        let {prevHtml, nextHtml} = this.opts;
+        let { prevHtml, nextHtml } = this.opts;
 
         this.$el.innerHTML = '' +
-            `<div class="air-datepicker-nav--action" data-action="prev">${prevHtml}</div>` +
-            '<div class="air-datepicker-nav--title"></div>' +
-            `<div class="air-datepicker-nav--action" data-action="next">${nextHtml}</div>`;
+            `<div class="bs-datepicker-nav--action" data-action="prev">${prevHtml}</div>` +
+            '<div class="bs-datepicker-nav--title"></div>' +
+            `<div class="bs-datepicker-nav--action" data-action="next">${nextHtml}</div>`;
     }
 
     get isNavIsFunction() {
-        let {navTitles} = this.opts;
+        let { navTitles } = this.opts;
 
         return Object.keys(navTitles).find((view) => {
             return typeof navTitles[view] === 'function';
@@ -175,7 +175,7 @@ export default class DatepickerNav {
     }
 
     update = () => {
-        let {prevHtml, nextHtml} = this.opts;
+        let { prevHtml, nextHtml } = this.opts;
 
         this.$prev.innerHTML = prevHtml;
         this.$next.innerHTML = nextHtml;

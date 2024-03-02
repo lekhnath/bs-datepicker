@@ -6,12 +6,12 @@ import Input from 'components/form/input';
 import isEqual from 'react-fast-compare';
 import enLocale from '../../../dist/locale/en';
 import ruLocale from '../../../dist/locale/ru';
-import {withRouter} from 'next/router';
+import { withRouter } from 'next/router';
 
 import css from './airDatepicker.module.scss';
 
 
-class AirDatepicker extends React.Component {
+class BSDatepicker extends React.Component {
     $el = React.createRef();
 
     constructor() {
@@ -25,7 +25,7 @@ class AirDatepicker extends React.Component {
         readonly: PropTypes.bool,
     }
 
-    componentDidMount(){
+    componentDidMount() {
         this.dp = new Datepicker(this.$el.current, {
             inline: this.props.inline || this.props.inlineInput,
             locale: this.props.router.locale === 'ru' ? ruLocale : enLocale,
@@ -35,7 +35,8 @@ class AirDatepicker extends React.Component {
 
     componentDidUpdate(prevProps, prevState, snapshot) {
         if (!isEqual(prevProps, this.props)) {
-            this.dp.update({...this.props,
+            this.dp.update({
+                ...this.props,
                 locale: this.props.router.locale === 'ru' ? ruLocale : enLocale
             });
         }
@@ -46,7 +47,7 @@ class AirDatepicker extends React.Component {
     }
 
     render() {
-        let {inline, inlineInput,  dpClassName, placeholder, readonly} = this.props;
+        let { inline, inlineInput, dpClassName, placeholder, readonly } = this.props;
 
         return (
             <>
@@ -64,6 +65,6 @@ class AirDatepicker extends React.Component {
 
 
 let version = Datepicker.version;
-export {version};
+export { version };
 
-export default withRouter(AirDatepicker);
+export default withRouter(BSDatepicker);

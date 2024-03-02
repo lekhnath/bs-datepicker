@@ -25,10 +25,10 @@ import consts from './consts';
  *
  */
 export default class DatepickerTime {
-    constructor({opts, dp} = {}) {
+    constructor({ opts, dp } = {}) {
         this.opts = opts;
         this.dp = dp;
-        let {timeFormat} = this.dp.locale;
+        let { timeFormat } = this.dp.locale;
 
         if (timeFormat && (timeFormat.match(getWordBoundaryRegExp('h')) || timeFormat.match(getWordBoundaryRegExp('hh')))) {
             this.ampm = true;
@@ -68,7 +68,7 @@ export default class DatepickerTime {
     }
 
     createElement() {
-        this.$el = createElement({className: classNames('air-datepicker-time', {'-am-pm-': this.dp.ampm})});
+        this.$el = createElement({ className: classNames('bs-datepicker-time', { '-am-pm-': this.dp.ampm }) });
     }
 
     destroy() {
@@ -80,22 +80,22 @@ export default class DatepickerTime {
     buildHtml() {
         let {
             ampm, hours, displayHours, minutes, minHours, minMinutes, maxHours, maxMinutes, dayPeriod,
-            opts: {hoursStep, minutesStep}
+            opts: { hoursStep, minutesStep }
         } = this;
 
         this.$el.innerHTML = '' +
-            '<div class="air-datepicker-time--current">' +
-            `   <span class="air-datepicker-time--current-hours">${getLeadingZeroNum(displayHours)}</span>` +
-            '   <span class="air-datepicker-time--current-colon">:</span>' +
-            `   <span class="air-datepicker-time--current-minutes">${getLeadingZeroNum(minutes)}</span>` +
-            `   ${ampm ? `<span class='air-datepicker-time--current-ampm'>${dayPeriod}</span>` : ''}` +
+            '<div class="bs-datepicker-time--current">' +
+            `   <span class="bs-datepicker-time--current-hours">${getLeadingZeroNum(displayHours)}</span>` +
+            '   <span class="bs-datepicker-time--current-colon">:</span>' +
+            `   <span class="bs-datepicker-time--current-minutes">${getLeadingZeroNum(minutes)}</span>` +
+            `   ${ampm ? `<span class='bs-datepicker-time--current-ampm'>${dayPeriod}</span>` : ''}` +
             '</div>' +
-            '<div class="air-datepicker-time--sliders">' +
-            '   <div class="air-datepicker-time--row">' +
+            '<div class="bs-datepicker-time--sliders">' +
+            '   <div class="bs-datepicker-time--row">' +
             // eslint-disable-next-line max-len
             `      <input type="range" name="hours" value="${hours}" min="${minHours}" max="${maxHours}" step="${hoursStep}"/>` +
             '   </div>' +
-            '   <div class="air-datepicker-time--row">' +
+            '   <div class="bs-datepicker-time--row">' +
             // eslint-disable-next-line max-len
             `      <input type="range" name="minutes" value="${minutes}" min="${minMinutes}" max="${maxMinutes}" step="${minutesStep}"/>` +
             '   </div>' +
@@ -108,9 +108,9 @@ export default class DatepickerTime {
         this.$ranges = this.$el.querySelectorAll('[type="range"]');
         this.$hours = getElWithContext('[name="hours"]');
         this.$minutes = getElWithContext('[name="minutes"]');
-        this.$hoursText = getElWithContext('.air-datepicker-time--current-hours');
-        this.$minutesText = getElWithContext('.air-datepicker-time--current-minutes');
-        this.$ampm = getElWithContext('.air-datepicker-time--current-ampm');
+        this.$hoursText = getElWithContext('.bs-datepicker-time--current-hours');
+        this.$minutesText = getElWithContext('.bs-datepicker-time--current-minutes');
+        this.$ampm = getElWithContext('.bs-datepicker-time--current-ampm');
     }
 
 
@@ -129,7 +129,7 @@ export default class DatepickerTime {
         this.setMinMaxTimeFromOptions();
 
         if (date) {
-            let {minDate, maxDate, bsMode} = this.dp;
+            let { minDate, maxDate, bsMode } = this.dp;
             if (minDate && isSameDate(date, minDate, consts.days, bsMode)) {
                 this.setMinTimeFromMinDate(minDate);
             }
@@ -141,7 +141,7 @@ export default class DatepickerTime {
 
     setCurrentTime(date) {
         let bsMode = this.dp.bsMode;
-        let {hours, minutes} = date ? getParsedDate(date, bsMode) : this;
+        let { hours, minutes } = date ? getParsedDate(date, bsMode) : this;
 
         this.hours = clamp(hours, this.minHours, this.maxHours);
         this.minutes = clamp(minutes, this.minMinutes, this.maxMinutes);
@@ -150,7 +150,7 @@ export default class DatepickerTime {
     setMinMaxTimeFromOptions() {
         let maxHoursPossible = 23,
             maxMinutesPossible = 59,
-            {minHours, minMinutes, maxHours, maxMinutes} = this.opts;
+            { minHours, minMinutes, maxHours, maxMinutes } = this.opts;
 
         this.minHours = clamp(minHours, 0, maxHoursPossible);
         this.minMinutes = clamp(minMinutes, 0, maxMinutesPossible);
@@ -159,7 +159,7 @@ export default class DatepickerTime {
     }
 
     setMinTimeFromMinDate(date) {
-        let {lastSelectedDate} = this.dp;
+        let { lastSelectedDate } = this.dp;
 
         this.minHours = date.getHours();
 
@@ -171,7 +171,7 @@ export default class DatepickerTime {
     }
 
     setMaxTimeFromMaxDate(date) {
-        let {lastSelectedDate} = this.dp;
+        let { lastSelectedDate } = this.dp;
 
         this.maxHours = date.getHours();
 
@@ -234,7 +234,7 @@ export default class DatepickerTime {
 
     updateText() {
         this.$hoursText.innerHTML = getLeadingZeroNum(this.displayHours);
-        this.$minutesText.innerHTML =  getLeadingZeroNum(this.minutes);
+        this.$minutesText.innerHTML = getLeadingZeroNum(this.minutes);
 
         if (this.ampm) {
             this.$ampm.innerHTML = this.dayPeriod;
@@ -245,7 +245,7 @@ export default class DatepickerTime {
         this.dp.timepickerIsActive = value;
     }
 
-    onChangeSelectedDate = ({date, updateTime = false}) => {
+    onChangeSelectedDate = ({ date, updateTime = false }) => {
         if (!date) return;
 
         // Check if date is minDate or maxDate and set timepicker's time to corresponding values
@@ -297,7 +297,7 @@ export default class DatepickerTime {
     set hours(val) {
         this._hours = val;
 
-        let {hours, dayPeriod} = getDayPeriodFromHours24(val);
+        let { hours, dayPeriod } = getDayPeriodFromHours24(val);
 
         this.displayHours = this.ampm ? hours : val;
         this.dayPeriod = dayPeriod;

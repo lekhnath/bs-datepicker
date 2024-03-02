@@ -20,13 +20,13 @@ import { ad2bs, bs2ad, daysInMonth, minBSDate, maxBSDate } from './convertDate';
 
 let templates = {
     [consts.days]: '' +
-        '<div class="air-datepicker-body--day-names"></div>' +
-        `<div class="air-datepicker-body--cells -${consts.days}-"></div>`,
-    [consts.months]: `<div class="air-datepicker-body--cells -${consts.months}-"></div>`,
-    [consts.years]: `<div class="air-datepicker-body--cells -${consts.years}-"></div>`
+        '<div class="bs-datepicker-body--day-names"></div>' +
+        `<div class="bs-datepicker-body--cells -${consts.days}-"></div>`,
+    [consts.months]: `<div class="bs-datepicker-body--cells -${consts.months}-"></div>`,
+    [consts.years]: `<div class="bs-datepicker-body--cells -${consts.years}-"></div>`
 };
 
-const cellClassName = '.air-datepicker-cell';
+const cellClassName = '.bs-datepicker-cell';
 
 export default class DatepickerBody {
     constructor({ dp, type, opts }) {
@@ -74,25 +74,25 @@ export default class DatepickerBody {
 
     _buildBaseHtml() {
         this.$el = createElement({
-            className: `air-datepicker-body -${this.type}-`,
+            className: `bs-datepicker-body -${this.type}-`,
             innerHtml: templates[this.type]
         });
 
-        this.$names = getEl('.air-datepicker-body--day-names', this.$el);
-        this.$cells = getEl('.air-datepicker-body--cells', this.$el);
+        this.$names = getEl('.bs-datepicker-body--day-names', this.$el);
+        this.$cells = getEl('.bs-datepicker-body--cells', this.$el);
     }
 
     _getDayNamesHtml(firstDay = this.dp.locale.firstDay) {
         let html = '',
             isWeekend = this.dp.isWeekend,
-            {onClickDayName} = this.opts,
+            { onClickDayName } = this.opts,
             curDay = firstDay,
             totalDays = 7,
             i = 0;
 
         while (i < totalDays) {
             let day = curDay % totalDays;
-            let className = classNames('air-datepicker-body--day-name', {
+            let className = classNames('bs-datepicker-body--day-name', {
                 [consts.cssClassWeekend]: isWeekend(day),
                 '-clickable-': !!onClickDayName
             });
@@ -192,13 +192,13 @@ export default class DatepickerBody {
 
         while (currentMonth < totalMonths) {
 
-            if(bsMode) {
-                if(year < minBSDate()[0] || year > maxBSDate()[0]) {
+            if (bsMode) {
+                if (year < minBSDate()[0] || year > maxBSDate()[0]) {
                     currentMonth++;
                     continue;
                 }
             }
-            
+
             this.cells.push(this._generateCell(
                 bsMode
                     ? bs2ad(year, currentMonth + 1, 1)
@@ -214,16 +214,16 @@ export default class DatepickerBody {
             firstYear = decade[0] - 1,
             lastYear = decade[1] + 1,
             year = firstYear;
-        
+
         while (year <= lastYear) {
 
-            if(bsMode) {
-                if(year < minBSDate()[0] || year > maxBSDate()[0]) {
+            if (bsMode) {
+                if (year < minBSDate()[0] || year > maxBSDate()[0]) {
                     year++;
                     continue;
                 }
             }
-            
+
             this.cells.push(this._generateCell(
                 bsMode
                     ? bs2ad(year, 1, 1)
@@ -320,14 +320,14 @@ export default class DatepickerBody {
     }
 
     onClickBody = (e) => {
-        let {onClickDayName} = this.opts;
+        let { onClickDayName } = this.opts;
         let target = e.target;
 
         if (target.closest(cellClassName)) {
             this.handleClick(e);
         }
 
-        if (onClickDayName && target.closest('.air-datepicker-body--day-name')) {
+        if (onClickDayName && target.closest('.bs-datepicker-body--day-name')) {
             this.handleDayNameClick(e);
         }
     }

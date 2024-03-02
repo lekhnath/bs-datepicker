@@ -33,14 +33,14 @@ let $datepickersContainer = '',
     $datepickerOverlay = '',
     containerBuilt = false,
     baseTemplate = '' +
-        '<i class="air-datepicker--pointer"></i>' +
-        '<div class="air-datepicker--navigation"></div>' +
-        '<div class="air-datepicker--content"></div>';
+        '<i class="bs-datepicker--pointer"></i>' +
+        '<div class="bs-datepicker--navigation"></div>' +
+        '<div class="bs-datepicker--content"></div>';
 
 export default class BSDatepicker {
     static defaults = defaults
     static version = '3.3.5'
-    static defaultGlobalContainerId = 'air-datepicker-global-container'
+    static defaultGlobalContainerId = 'bs-datepicker-global-container'
     static buildGlobalContainer(id) {
         containerBuilt = true;
 
@@ -52,7 +52,7 @@ export default class BSDatepicker {
 
         if (!this.$el) return;
 
-        this.$datepicker = createElement({ className: 'air-datepicker' });
+        this.$datepicker = createElement({ className: 'bs-datepicker' });
         this.opts = deepMerge({}, defaults, opts);
         this.$customContainer = this.opts.container ? getEl(this.opts.container) : false;
         this.$altField = getEl(this.opts.altField || false);
@@ -168,7 +168,7 @@ export default class BSDatepicker {
     // }
 
     _createMobileOverlay() {
-        $datepickerOverlay = createElement({ className: 'air-datepicker-overlay' });
+        $datepickerOverlay = createElement({ className: 'bs-datepicker-overlay' });
         $datepickersContainer.appendChild($datepickerOverlay);
     }
 
@@ -285,14 +285,14 @@ export default class BSDatepicker {
     }
 
     _addTimepicker() {
-        this.$timepicker = createElement({ className: 'air-datepicker--time' });
+        this.$timepicker = createElement({ className: 'bs-datepicker--time' });
         this.$datepicker.appendChild(this.$timepicker);
         this.timepicker = new DatepickerTime({ dp: this, opts: this.opts });
         this.$timepicker.appendChild(this.timepicker.$el);
     }
 
     _addButtons() {
-        this.$buttons = createElement({ className: 'air-datepicker--buttons' });
+        this.$buttons = createElement({ className: 'bs-datepicker--buttons' });
         this.$datepicker.appendChild(this.$buttons);
         this.buttons = new DatepickerButtons({ dp: this, opts: this.opts });
         this.$buttons.appendChild(this.buttons.$el);
@@ -319,9 +319,9 @@ export default class BSDatepicker {
 
         this.$datepicker.innerHTML = baseTemplate;
 
-        this.$content = getEl('.air-datepicker--content', this.$datepicker);
-        this.$pointer = getEl('.air-datepicker--pointer', this.$datepicker);
-        this.$nav = getEl('.air-datepicker--navigation', this.$datepicker);
+        this.$content = getEl('.bs-datepicker--content', this.$datepicker);
+        this.$pointer = getEl('.bs-datepicker--pointer', this.$datepicker);
+        this.$nav = getEl('.bs-datepicker--navigation', this.$datepicker);
     }
 
     _handleLocale() {
@@ -363,7 +363,7 @@ export default class BSDatepicker {
         pos = pos.split(' ');
         let main = pos[0],
             sec = pos[1],
-            classes = `air-datepicker -${main}-${sec}- -from-${main}-`;
+            classes = `bs-datepicker -${main}-${sec}- -from-${main}-`;
 
         this.$datepicker.classList.add(...classes.split(' '));
     }
@@ -1470,9 +1470,14 @@ export default class BSDatepicker {
         return daysInMonth(year, month);
     }
 
+    static clampBSDate(year, month, date) {
+        return clampBSDate(year, month, date);
+    }
+
     ad2bs = BSDatepicker.ad2bs
     bs2ad = BSDatepicker.bs2ad
     daysInBSMonth = BSDatepicker.daysInBSMonth
+    clampBSDate = BSDatepicker.clampBSDate
 
     get shouldUpdateDOM() {
         return this.visible || this.treatAsInline;

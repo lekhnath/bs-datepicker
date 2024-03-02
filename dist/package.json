@@ -1,5 +1,5 @@
 {
-  "name": "air-datepicker",
+  "name": "bs-datepicker",
   "version": "3.3.5",
   "scripts": {
     "dev": "NODE_ENV=development webpack",
@@ -45,13 +45,13 @@
     "webpack-cli": "^4.9.1",
     "webpack-dev-server": "^4.7.0"
   },
-  "description": "Lightweight, dependency free, fast, customizable datepicker written in pure JavaScript. \r ![air datepicker image](https://github.com/t1m0n/air-datepicker/raw/master/docs/img/promo-img.png)",
-  "main": "air-datepicker.js",
-  "types": "air-datepicker.d.ts",
+  "description": "Lightweight, dependency free, fast, customizable datepicker written in pure JavaScript. \r ![air datepicker image](https://github.com/t1m0n/bs-datepicker/raw/master/docs/img/promo-img.png)",
+  "main": "bs-datepicker.js",
+  "types": "bs-datepicker.d.ts",
   "module": "index.es.js",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/t1m0n/air-datepicker.git"
+    "url": "git+https://github.com/t1m0n/bs-datepicker.git"
   },
   "browserslist": [
     "defaults",
@@ -67,7 +67,7 @@
   "author": "t1m0n <t1m0n.tr@gmail.com>",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/t1m0n/air-datepicker/issues"
+    "url": "https://github.com/t1m0n/bs-datepicker/issues"
   },
-  "homepage": "https://air-datepicker.com"
+  "homepage": "https://bs-datepicker.com"
 }

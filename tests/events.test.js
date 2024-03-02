@@ -1,6 +1,6 @@
-import {beforeAll, afterEach, describe, test, it, expect} from '@jest/globals';
+import { beforeAll, afterEach, describe, test, it, expect } from '@jest/globals';
 import Datepicker from 'datepicker';
-import {DAY} from './helpers';
+import { DAY } from './helpers';
 
 let $input, $altInput, dp, $datepicker;
 
@@ -157,12 +157,12 @@ describe('EVENTS TEST', () => {
 
             init({
                 visible: true,
-                onClickDayName({dayIndex, datepicker}) {
+                onClickDayName({ dayIndex, datepicker }) {
                     clicked = true;
                 }
             });
 
-            let $dayName = $datepicker.querySelector('.air-datepicker-body--day-name');
+            let $dayName = $datepicker.querySelector('.bs-datepicker-body--day-name');
 
             $dayName.click();
 
@@ -180,7 +180,7 @@ describe('EVENTS TEST', () => {
                 }
             });
 
-            let $dayName = $datepicker.querySelector('.air-datepicker-body--day-name');
+            let $dayName = $datepicker.querySelector('.bs-datepicker-body--day-name');
 
             $dayName.click();
         });

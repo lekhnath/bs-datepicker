@@ -1,10 +1,10 @@
-import {beforeAll, afterEach, describe, test, it, expect} from '@jest/globals';
+import { beforeAll, afterEach, describe, test, it, expect } from '@jest/globals';
 import Datepicker from 'datepicker';
-import {isSameDate} from 'utils';
+import { isSameDate } from 'utils';
 import en from 'locale/en';
 import de from 'locale/de';
 import consts from 'consts';
-import {DAY} from './helpers';
+import { DAY } from './helpers';
 
 let $input, $altInput, dp, $datepicker;
 
@@ -22,7 +22,7 @@ function sleep(timeout = 100) {
 }
 
 function init(opts) {
-    dp = new Datepicker($input, {visible: true, ...opts});
+    dp = new Datepicker($input, { visible: true, ...opts });
     $datepicker = dp.$datepicker;
 }
 
@@ -30,14 +30,14 @@ function init(opts) {
 describe('OPTIONS TESTS', () => {
     describe('classes', () => {
         it('should append custom classes to datepicker', () => {
-            init({classes: 'custom-class'});
+            init({ classes: 'custom-class' });
             expect($datepicker).toHaveClass('custom-class');
         });
     });
 
     describe('inline', () => {
         test('if datepicker has proper class', () => {
-            init({inline: true});
+            init({ inline: true });
 
             expect($input.nextSibling).toBe($datepicker);
             expect($datepicker).toHaveClass('-inline-');
@@ -46,15 +46,15 @@ describe('OPTIONS TESTS', () => {
 
     describe('locale', () => {
         it('should change locale to "en"', () => {
-            init({locale: en});
+            init({ locale: en });
             let currentMonthName = en.months[new Date().getMonth()];
-            let $navMonth = $datepicker.querySelector('.air-datepicker-nav--title');
+            let $navMonth = $datepicker.querySelector('.bs-datepicker-nav--title');
 
             expect($navMonth).toHaveTextContent(currentMonthName);
         });
 
         it('should modify inner locale object to the passed one', () => {
-            init({locale: en});
+            init({ locale: en });
 
             expect(dp.locale.days).toEqual(en.days);
         });
@@ -69,7 +69,7 @@ describe('OPTIONS TESTS', () => {
                 }
             });
 
-            let arrayFromHtml = [...$datepicker.querySelectorAll('.air-datepicker-body--day-name')].map(el => el.innerHTML);
+            let arrayFromHtml = [...$datepicker.querySelectorAll('.bs-datepicker-body--day-name')].map(el => el.innerHTML);
 
             expect(arrayFromHtml).toEqual(daysMin);
         });
@@ -78,9 +78,9 @@ describe('OPTIONS TESTS', () => {
     describe('startDate', () => {
         it('should change start date', () => {
             let startDate = new Date('2021-02-04');
-            init({startDate});
+            init({ startDate });
 
-            let $navMonth = $datepicker.querySelector('.air-datepicker-nav--title');
+            let $navMonth = $datepicker.querySelector('.bs-datepicker-nav--title');
 
             expect($navMonth).toHaveTextContent('Февраль');
             expect(dp.viewDate).toEqual(startDate);
@@ -93,7 +93,7 @@ describe('OPTIONS TESTS', () => {
                 firstDay: 2
             });
 
-            let $day = $datepicker.querySelectorAll('.air-datepicker-body--day-name')[0];
+            let $day = $datepicker.querySelectorAll('.bs-datepicker-body--day-name')[0];
 
             expect($day).toHaveTextContent('Вт');
         });
@@ -107,7 +107,7 @@ describe('OPTIONS TESTS', () => {
                 firstDay: 0
             });
 
-            let $dayNames = $datepicker.querySelectorAll('.air-datepicker-body--day-name');
+            let $dayNames = $datepicker.querySelectorAll('.bs-datepicker-body--day-name');
 
             expect($dayNames[0]).toHaveClass(consts.cssClassWeekend);
             expect($dayNames[2]).toHaveClass(consts.cssClassWeekend);
@@ -134,7 +134,7 @@ describe('OPTIONS TESTS', () => {
                 'MMM': 'Апр',
                 'MMMM': 'Апрель',
                 'yy': '21',
-                'yyyy' : '2021',
+                'yyyy': '2021',
                 'yyyy1': '2020',
                 'yyyy2': '2029'
             };
@@ -303,32 +303,32 @@ describe('OPTIONS TESTS', () => {
                 }
             ];
 
-        cases.forEach(({description, which, keys, validDate, view}) => {
+        cases.forEach(({ description, which, keys, validDate, view }) => {
             test(description, () => {
                 init();
                 dp.selectDate(date);
 
                 // IF arrow key
                 if (which && !Array.isArray(which)) {
-                    let event = new KeyboardEvent('keydown', {which, key: keys});
+                    let event = new KeyboardEvent('keydown', { which, key: keys });
                     dp.$el.dispatchEvent(event);
                 } else {
                     if (which) {
                         which.forEach((keyCode) => {
-                            let event = new KeyboardEvent('keydown', {which: keyCode});
+                            let event = new KeyboardEvent('keydown', { which: keyCode });
                             dp.$el.dispatchEvent(event);
                         });
                     }
                     if (keys) {
                         keys.forEach((key) => {
-                            let event = new KeyboardEvent('keydown', {key});
+                            let event = new KeyboardEvent('keydown', { key });
                             dp.$el.dispatchEvent(event);
                         });
                     }
                 }
 
 
-                let {focusDate} = dp;
+                let { focusDate } = dp;
 
                 if (validDate) {
                     expect(validDate.getFullYear()).toEqual(focusDate.getFullYear());
@@ -443,7 +443,7 @@ describe('OPTIONS TESTS', () => {
                 isMobile: true
             });
 
-            let $overlay = document.querySelector('.air-datepicker-overlay');
+            let $overlay = document.querySelector('.bs-datepicker-overlay');
 
             expect($overlay).toBeInTheDocument();
         });
@@ -497,7 +497,7 @@ describe('OPTIONS TESTS', () => {
                 }
             });
 
-            let cell = $datepicker.querySelector('.air-datepicker-cell');
+            let cell = $datepicker.querySelector('.bs-datepicker-cell');
 
             expect(cell.classList.contains('custom-cell-class')).toBe(true);
         });
@@ -506,7 +506,7 @@ describe('OPTIONS TESTS', () => {
             init({
                 startDate: '2022.09.01',
                 inline: true,
-                onRenderCell({date}) {
+                onRenderCell({ date }) {
                     if (date.getDate() === 8) {
                         return {
                             disabled: true
@@ -530,7 +530,7 @@ describe('OPTIONS TESTS', () => {
                 }
             });
 
-            let cell = $datepicker.querySelector('.air-datepicker-cell');
+            let cell = $datepicker.querySelector('.bs-datepicker-cell');
             expect(cell.textContent).toBe('Custom content');
         });
 

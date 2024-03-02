@@ -1,24 +1,24 @@
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import Container from 'components/layout/container';
 import ContentGrid from 'components/layout/contentGrid';
 import NavBar from 'components/navBar';
 import PageTitle from 'components/pageTitle';
 import Section from 'components/section';
 import Example from 'components/example';
-import AirDatepicker from 'components/airDatepicker';
+import BSDatepicker from 'components/airDatepicker';
 import Code from 'components/code';
 import * as code from 'examples/commonExamples';
-import {FormattedMessage, useIntl} from 'react-intl';
+import { FormattedMessage, useIntl } from 'react-intl';
 import Paragraph from 'components/common/paragraph';
 import Link from 'components/common/link';
 import Head from 'next/head';
 import usePageTitle from 'hooks/usePageTitle';
-import {createPopper} from '@popperjs/core';
+import { createPopper } from '@popperjs/core';
 import Note from 'components/common/note';
 
 import sectionCSS from 'components/section/section.module.scss';
 import css from './examples.module.scss';
-import {basicPosition, popperjsPosition} from 'examples/commonExamples';
+import { basicPosition, popperjsPosition } from 'examples/commonExamples';
 import anime from 'animejs';
 
 const PopperLink = () => {
@@ -29,8 +29,8 @@ export default function Examples() {
     let [minDate, setMinDate] = useState();
     let [maxDate, setMaxDate] = useState();
     let today = new Date();
-    let {messages} = useIntl();
-    let {pageTitle} = usePageTitle('navExamples');
+    let { messages } = useIntl();
+    let { pageTitle } = usePageTitle('navExamples');
 
 
     return (
@@ -49,13 +49,13 @@ export default function Examples() {
                     <main role='main'>
                         <Section>
                             <PageTitle titleId={'navExamples'} />
-                            <Paragraph id={'examplesNote'}/>
+                            <Paragraph id={'examplesNote'} />
                         </Section>
 
                         <Section title='exampleBasicTitle'>
                             <Section.SubSection titleId={'exampleBasicDefaultsTitle'} titleHidden>
                                 <Example>
-                                    <AirDatepicker placeholder={messages.chooseDate} readonly  />
+                                    <BSDatepicker placeholder={messages.chooseDate} readonly />
                                     <Code>{code.basicInit}</Code>
                                 </Example>
                             </Section.SubSection>
@@ -64,10 +64,10 @@ export default function Examples() {
                                 <FormattedMessage
                                     tagName={'p'}
                                     id={'exampleBasicInlineNote'}
-                                    values={{param: <Code inline>{`{inline: true}`}</Code>   }}
+                                    values={{ param: <Code inline>{`{inline: true}`}</Code> }}
                                 />
                                 <Example>
-                                    <AirDatepicker inline/>
+                                    <BSDatepicker inline />
                                     <Code>{code.basicInitInline}</Code>
                                 </Example>
                             </Section.SubSection>
@@ -81,7 +81,7 @@ export default function Examples() {
                                     }}
                                 />
                                 <Example>
-                                    <AirDatepicker inline selectedDates={[new Date()]}/>
+                                    <BSDatepicker inline selectedDates={[new Date()]} />
                                     <Code>{code.basicSelectedDate}</Code>
                                 </Example>
                             </Section.SubSection>
@@ -95,7 +95,7 @@ export default function Examples() {
                                     }}
                                 />
                                 <Example>
-                                    <AirDatepicker
+                                    <BSDatepicker
                                         inlineInput
                                         view={'months'}
                                         minView={'months'}
@@ -109,7 +109,7 @@ export default function Examples() {
                             <Section.SubSection titleId={'exampleBasicMobileTitle'}>
                                 <Paragraph id='exampleBasicMobileNote' />
                                 <Example>
-                                    <AirDatepicker
+                                    <BSDatepicker
                                         placeholder={messages.asModal}
                                         isMobile
                                         autoClose
@@ -132,7 +132,7 @@ export default function Examples() {
                                     }}
                                 />
                                 <Example>
-                                    <AirDatepicker
+                                    <BSDatepicker
                                         position={'right center'}
                                         readonly
                                     />
@@ -150,16 +150,16 @@ export default function Examples() {
                                 />
                                 <Example>
                                     <div className={css.positionContainer}>
-                                        <AirDatepicker
+                                        <BSDatepicker
                                             visible
-                                            position={({$datepicker, $target, $pointer, done}) => {
+                                            position={({ $datepicker, $target, $pointer, done }) => {
                                                 let popper = createPopper($target, $datepicker, {
                                                     placement: 'top',
                                                     modifiers: [
                                                         {
                                                             name: 'flip',
                                                             options: {
-                                                                padding: {top: 64}
+                                                                padding: { top: 64 }
                                                             },
                                                         },
                                                         {
@@ -204,11 +204,11 @@ export default function Examples() {
                                 />
                                 <Example>
                                     <div className={css.animeContainer}>
-                                        <AirDatepicker
+                                        <BSDatepicker
                                             placeholder={messages.showMeAnimation}
                                             container={`.${css.animeContainer}`}
                                             readonly
-                                            position={({$datepicker, $target, $pointer, isViewChange, done}) => {
+                                            position={({ $datepicker, $target, $pointer, isViewChange, done }) => {
                                                 let popper = createPopper($target, $datepicker, {
                                                     placement: 'bottom',
                                                     onFirstUpdate: state => {
@@ -277,10 +277,10 @@ export default function Examples() {
                             <FormattedMessage
                                 tagName={'p'}
                                 id={'exampleRangeNote'}
-                                values={{param: <Code inline>{`{range: true}`}</Code>}}
+                                values={{ param: <Code inline>{`{range: true}`}</Code> }}
                             />
                             <Example>
-                                <AirDatepicker range={true} multipleDatesSeparator={' - '} readonly />
+                                <BSDatepicker range={true} multipleDatesSeparator={' - '} readonly />
                                 <Code>{code.rangeOption}</Code>
                             </Example>
                             <Section.SubSection titleId={'exampleRangeMinMaxTitle'}>
@@ -295,10 +295,10 @@ export default function Examples() {
                                 <Example>
                                     <Example.DoubleSection>
                                         <div>
-                                            <AirDatepicker
+                                            <BSDatepicker
                                                 placeholder={messages.fromDatePlaceholder}
                                                 maxDate={maxDate}
-                                                onSelect={({date}) => {
+                                                onSelect={({ date }) => {
                                                     setMinDate(date)
                                                 }}
                                                 inlineInput
@@ -306,10 +306,10 @@ export default function Examples() {
                                             />
                                         </div>
                                         <div>
-                                            <AirDatepicker
+                                            <BSDatepicker
                                                 placeholder={messages.toDatePlaceholder}
                                                 minDate={minDate}
-                                                onSelect={({date}) => {
+                                                onSelect={({ date }) => {
                                                     setMaxDate(date)
                                                 }}
                                                 inlineInput
@@ -331,7 +331,7 @@ export default function Examples() {
                                 }}
                             />
                             <Example>
-                                <AirDatepicker timepicker={true} readonly/>
+                                <BSDatepicker timepicker={true} readonly />
                                 <Code>{code.timeOption}</Code>
                             </Example>
 
@@ -348,7 +348,7 @@ export default function Examples() {
                                     }}
                                 />
                                 <Example>
-                                    <AirDatepicker
+                                    <BSDatepicker
                                         timepicker
                                         selectedDates={new Date()}
                                         timeFormat={'hh:mm AA'}
@@ -376,7 +376,7 @@ export default function Examples() {
                                     tagName={'p'}
                                 />
                                 <Example>
-                                    <AirDatepicker inline timepicker minHours={9} maxHours={18} minutesStep={5}/>
+                                    <BSDatepicker inline timepicker minHours={9} maxHours={18} minutesStep={5} />
                                     <Example>
                                         <Code>{code.timeRangeExample}</Code>
                                     </Example>
@@ -396,10 +396,10 @@ export default function Examples() {
                                 id={'exampleCellContentNote_2'}
                             />
                             <Example>
-                                <AirDatepicker
+                                <BSDatepicker
                                     inline
                                     selectedDates={new Date(today.getFullYear(), today.getMonth(), 10)}
-                                    onRenderCell={({date, cellType}) => {
+                                    onRenderCell={({ date, cellType }) => {
                                         let dates = [1, 5, 7, 10, 15, 20, 25],
                                             emoji = ['💕', '😃', '🍙', '🍣', '🍻', '🎉', '🥁'],
                                             isDay = cellType === 'day',
@@ -414,7 +414,7 @@ export default function Examples() {
                                                 title: shouldChangeContent ? randomEmoji : ''
                                             }
                                         }
-                                    }}/>
+                                    }} />
                                 <Code>{code.customCellExample}</Code>
                                 <Code language='css'>{code.customCellExampleCss}</Code>
                             </Example>
@@ -423,7 +423,7 @@ export default function Examples() {
                             <Paragraph id='exampleTitlesNote' />
                             <Section.SubSection titleId={'exampleTitlesBasic'}>
                                 <Example>
-                                    <AirDatepicker
+                                    <BSDatepicker
                                         inline
                                         navTitles={{
                                             days: '<strong>yyyy</strong> <i>MMMM</i>',
@@ -435,7 +435,7 @@ export default function Examples() {
                             </Section.SubSection>
                             <Section.SubSection titleId={'exampleTitlesCustomTitle'}>
                                 <Example>
-                                    <AirDatepicker
+                                    <BSDatepicker
                                         inline
                                         navTitles={{
                                             days(dp) {
@@ -456,13 +456,13 @@ export default function Examples() {
                         <Section title={'exampleButtonsTitle'}>
                             <Paragraph id='exampleButtonsNote' values={{
                                 link: <Link href={'/docs#buttons'}>{messages.inDocsSection}</Link>
-                            }}/>
+                            }} />
                             <Section.SubSection titleId={'exampleButtonsBasicTitle'}>
                                 <Paragraph id='exampleButtonsBasicNote' values={{
                                     optsName: <Code inline isFieldName>{`buttons`}</Code>,
                                 }} />
                                 <Example>
-                                    <AirDatepicker
+                                    <BSDatepicker
                                         inline
                                         buttons={['today', 'clear']}
                                     />
@@ -471,9 +471,9 @@ export default function Examples() {
                             </Section.SubSection>
                             <Section.SubSection titleId={'exampleButtonsAdvanceTitle'}>
 
-                                <Paragraph id='exampleButtonsAdvanceNote'/>
+                                <Paragraph id='exampleButtonsAdvanceNote' />
                                 <Example>
-                                    <AirDatepicker
+                                    <BSDatepicker
                                         inlineInput
                                         selectedDates={[new Date()]}
                                         buttons={[

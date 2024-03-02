@@ -1,15 +1,15 @@
-import {withRouter, useRouter} from 'next/router';
+import { withRouter, useRouter } from 'next/router';
 import Head from 'next/head';
-import React, {useState, useEffect, useCallback} from 'react';
-import {IntlProvider} from 'react-intl'
+import React, { useState, useEffect, useCallback } from 'react';
+import { IntlProvider } from 'react-intl'
 import Header from 'components/layout/header';
-import {AppProvider} from 'context/appContext';
-import {baseName} from 'hooks/usePageTitle';
+import { AppProvider } from 'context/appContext';
+import { baseName } from 'hooks/usePageTitle';
 import NavToggle from 'components/navToggle';
 import enLocale from 'locales/en';
 import ruLocale from 'locales/ru';
 
-import '../../dist/air-datepicker.css';
+import '../../dist/bs-datepicker.css';
 import 'prismjs/themes/prism-coy.css'
 import 'public/global.css';
 import 'public/typography.css';
@@ -21,8 +21,8 @@ let localeMessages = {
     en: enLocale
 }
 
-const MyApp = ({Component, pageProps}) => {
-    const {route, locale, defaultLocale} = useRouter();
+const MyApp = ({ Component, pageProps }) => {
+    const { route, locale, defaultLocale } = useRouter();
     const [loadingLocales, setLoadingLocales] = useState(false);
     const [navIsVisible, setNavIsVisible] = useState(false);
     const [messages, setMessages] = useState(localeMessages[locale] || enLocale);

@@ -1,11 +1,11 @@
-import React, {useEffect, useCallback} from 'react';
-import AirDatepicker from 'components/airDatepicker';
+import React, { useEffect, useCallback } from 'react';
+import BSDatepicker from 'components/airDatepicker';
 import Container from 'components/layout/container';
-import {FormattedMessage, useIntl} from 'react-intl';
+import { FormattedMessage, useIntl } from 'react-intl';
 import Button from 'components/common/button';
 import Section from 'components/section';
 import Code from 'components/code';
-import {install, basicUsage} from 'examples/commonExamples';
+import { install, basicUsage } from 'examples/commonExamples';
 import anime from 'animejs';
 import Head from 'next/head';
 import usePageTitle from 'hooks/usePageTitle';
@@ -21,8 +21,8 @@ let adpArray = 'Air Datepicker'.split('');
 
 
 export default function Home() {
-    let {messages} = useIntl();
-    let {pageTitle} = usePageTitle();
+    let { messages } = useIntl();
+    let { pageTitle } = usePageTitle();
 
     useEffect(() => {
         let tl = anime.timeline({
@@ -36,7 +36,7 @@ export default function Home() {
                 targets: `.${css.mainTitle} span`,
                 duration: 700,
                 opacity: 1,
-                delay: anime.stagger(50, {from: 'center'})
+                delay: anime.stagger(50, { from: 'center' })
             })
             .add({
                 targets: [`.${css.dpPromo}`],
@@ -68,10 +68,10 @@ export default function Home() {
                 <div className={cn(css.top, css.transition)} >
                     <a
                         className="github-button"
-                        href="https://github.com/t1m0n/air-datepicker"
+                        href="https://github.com/t1m0n/bs-datepicker"
                         data-size="large"
                         data-show-count="true"
-                        aria-label="Star air-datepicker on GitHub"
+                        aria-label="Star bs-datepicker on GitHub"
                     >
                         Star
                     </a>
@@ -89,10 +89,10 @@ export default function Home() {
                     </strong>
                 </header>
                 <div className={css.dpHolder}>
-                    <AirDatepicker dpClassName={cn(css.dpPromo)} inline />
+                    <BSDatepicker dpClassName={cn(css.dpPromo)} inline />
                 </div>
                 <nav className={cn(css.nav, css.transition)}>
-                    {navItemsData.map(({labelId, href}) => {
+                    {navItemsData.map(({ labelId, href }) => {
                         return <Button key={labelId} href={href} bordered promo>
                             {messages[labelId]}
                         </Button>

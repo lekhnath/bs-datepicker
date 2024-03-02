@@ -1,10 +1,10 @@
-import {classNames, createElement} from './utils';
+import { classNames, createElement } from './utils';
 import buttonPresets from './buttonPresets';
 
 import './datepickerButtons.scss';
 
 export default class DatepickerButtons {
-    constructor({dp, opts}) {
+    constructor({ dp, opts }) {
         this.dp = dp;
         this.opts = opts;
 
@@ -17,7 +17,7 @@ export default class DatepickerButtons {
     }
 
     createElement() {
-        this.$el = createElement({className: 'air-datepicker-buttons'});
+        this.$el = createElement({ className: 'bs-datepicker-buttons' });
     }
 
     destroy() {
@@ -30,7 +30,7 @@ export default class DatepickerButtons {
     }
 
     generateButtons() {
-        let {buttons} = this.opts;
+        let { buttons } = this.opts;
 
         if (!Array.isArray(buttons)) {
             buttons = [buttons];
@@ -67,13 +67,13 @@ export default class DatepickerButtons {
      * @param {Object} [attrs]
      * @return HTMLElement
      */
-    createButton({content, className, tagName = 'button', attrs = {}}) {
+    createButton({ content, className, tagName = 'button', attrs = {} }) {
         let _content = typeof content === 'function' ? content(this.dp) : content;
 
         return createElement({
             tagName,
             innerHtml: `<span tabindex='-1'>${_content}</span>`,
-            className: classNames('air-datepicker-button', className),
+            className: classNames('bs-datepicker-button', className),
             attrs
         });
     }

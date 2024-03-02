@@ -1,3 +1,3 @@
-import AirDatepicker, {version} from './airDatepicker';
-export {version};
-export default AirDatepicker;
+import BSDatepicker, { version } from './airDatepicker';
+export { version };
+export default BSDatepicker;

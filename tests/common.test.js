@@ -1,4 +1,4 @@
-import {beforeAll, afterEach, describe, test, it, expect} from '@jest/globals';
+import { beforeAll, afterEach, describe, test, it, expect } from '@jest/globals';
 import Datepicker from 'datepicker';
 
 let $input, dp, $datepicker;
@@ -15,7 +15,7 @@ afterEach(() => {
 });
 
 function init(opts) {
-    dp = new Datepicker($input, {visible: true, ...opts});
+    dp = new Datepicker($input, { visible: true, ...opts });
     $datepicker = dp.$datepicker;
 }
 
@@ -39,7 +39,7 @@ describe('COMMON TESTS', () => {
     });
 
     test('datepicker should be initialized and not rendered to container', () => {
-        init({visible: false});
+        init({ visible: false });
         let $container = document.querySelector(`#${Datepicker.defaultContainerId}`);
 
         expect($container).not.toContainElement(dp.$datepicker);
@@ -62,7 +62,7 @@ describe('COMMON TESTS', () => {
             selectedDates: [date]
         });
         setTimeout(() => {
-            expect(dp.$datepicker.querySelector('.air-datepicker-time--current-hours')).toHaveTextContent('22');
+            expect(dp.$datepicker.querySelector('.bs-datepicker-time--current-hours')).toHaveTextContent('22');
             expect(dp.$el).toHaveValue('10.12.2022 22:13');
             done();
         });

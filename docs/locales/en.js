@@ -188,7 +188,7 @@ export default {
     eventsOnSelect: 'Event which is triggered when selecting or deselecting date. It takes object as an argument consist of next fields:',
     eventsOnSelectDate: 'selected date, if multiple date mode is on, then array of dates will be passed.',
     eventsOnSelectFormattedDate: 'formatted selected date, or array in case of multiple dates mode.',
-    eventsOnSelectAirDatepicker: 'calendar instance',
+    eventsOnSelectBSDatepicker: 'calendar instance',
     eventsOnChangeViewDate: 'Triggered when navigating back and forth. It takes object as and argument with actual values of month, year and decade',
     eventsOnChangeViewDateMonth: 'month of viewed date',
     eventsOnChangeViewDateYear: 'year of viewed date',
