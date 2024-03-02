@@ -103,7 +103,7 @@ export function getDaysCount(date) {
  */
 export function getParsedDate(date, bsMode = false) {
     let hours = date.getHours(),
-        {hours: hours12, dayPeriod} = getDayPeriodFromHours24(hours);
+        { hours: hours12, dayPeriod } = getDayPeriodFromHours24(hours);
 
     let result = {
         year: date.getFullYear(),
@@ -123,7 +123,7 @@ export function getParsedDate(date, bsMode = false) {
 
     if (bsMode === true) {
         let bsDate = ad2bs(date);
-        
+
         result = Object.assign({}, result, {
             year: bsDate.year,
             month: bsDate.month,
@@ -175,8 +175,8 @@ export function getDecade(date, bsMode = false) {
  */
 export function subDays(date, days, bsMode = false) {
     let { year, month, date: _date } = getParsedDate(date, bsMode);
-    
-    if(bsMode === false) {
+
+    if (bsMode === false) {
         return new Date(year, month, _date - days);
     }
 
@@ -192,8 +192,8 @@ export function subDays(date, days, bsMode = false) {
  */
 export function addDays(date, days, bsMode = false) {
     let { year, month, date: _date } = getParsedDate(date, bsMode);
-    
-    if(bsMode === false) {
+
+    if (bsMode === false) {
         return new Date(year, month, _date + days);
     } else {
         return bs2ad(year, month, _date + days);
@@ -425,13 +425,13 @@ export function getWordBoundaryRegExp(sign) {
  * @returns {Object}
  */
 export function parseDateString(input, format) {
-	var parts = input.match(/(\d+)/g),
-		i = 0,
-		fmt = {};
-	
-        // extract date-part indexes from the format
-	format.replace(/(yyyy|dd|mm)/g, function(part) { fmt[part] = i++; });
-	return {
+    var parts = input.match(/(\d+)/g),
+        i = 0,
+        fmt = {};
+
+    // extract date-part indexes from the format
+    format.replace(/(yyyy|dd|mm)/g, function (part) { fmt[part] = i++; });
+    return {
         'year': +parts[fmt['yyyy']],
         'month': +parts[fmt['mm']],
         'date': +parts[fmt['dd']],
