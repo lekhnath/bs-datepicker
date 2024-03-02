@@ -556,7 +556,8 @@ export default class BSDatepicker {
             moveToOtherYearsOnSelect,
             multipleDates,
             range,
-            autoClose
+            autoClose,
+            onBeforeSelect
         } = this.opts;
         let selectedDaysLen = selectedDates.length;
         let newViewDate;
@@ -577,6 +578,10 @@ export default class BSDatepicker {
 
 
         if (!(date instanceof Date)) return;
+
+        if (onBeforeSelect && !onBeforeSelect({ date, datepicker: this })) {
+            return Promise.resolve();
+        }
 
         // Checks if selected date is out of current month or decade
         // If so, change `viewDate`
