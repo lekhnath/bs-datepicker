@@ -1,7 +1,7 @@
 /* eslint-disable */
 
 import BSDatepicker from 'datepicker'; // please refer to webpack module resolution config for more info
-import { ad2bs } from './src';
+import { ad2bs, bs2ad } from './src/convertDate';
 import { closest, getWordBoundaryRegExp, parseDateString } from './src/utils';
 import en from 'locale/en';
 import ne from 'locale/ne';
@@ -19,7 +19,7 @@ let selected = false;
 window.BSDatepicker = BSDatepicker;
 
 
-console.log(ad2bs(mDate));
+console.log('Today', ad2bs(mDate));
 
 
 // console.log('AD -> BS', ad2bs(new Date(1992, 4, 30)));
