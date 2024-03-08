@@ -47,7 +47,7 @@ let config = {
         filename: dev ? 'js/[name].js' : `${NAME}.js`,
         publicPath: '/',
         chunkFilename: 'js/[name].js',
-        library: dev ? undefined : 'BSDatepickerBS',
+        library: dev ? undefined : 'BSDatepicker',
         libraryTarget: dev ? undefined : 'umd',
         libraryExport: dev ? undefined : 'default',
         globalObject: 'this',
