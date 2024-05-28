@@ -39,7 +39,7 @@ let $datepickersContainer = '',
 
 export default class BSDatepicker {
     static defaults = defaults
-    static version = '3.3.5'
+    static version = '3.3.6'
     static defaultGlobalContainerId = 'bs-datepicker-global-container'
     static buildGlobalContainer(id) {
         containerBuilt = true;
