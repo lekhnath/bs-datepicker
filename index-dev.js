@@ -20,6 +20,10 @@ window.BSDatepicker = BSDatepicker;
 
 
 console.log('Today', ad2bs(mDate));
+console.log('Apr 13, 1933', ad2bs(new Date("1933-04-13")));
+console.log('Apr 14, 1933', ad2bs(new Date("1933-04-14")));
+console.log('May 30, 1992', ad2bs(new Date("1992-05-30")));
+console.log('Mar 25, 1990', ad2bs(new Date("1990-03-25")));
 
 
 // console.log('AD -> BS', ad2bs(new Date(1992, 4, 30)));
@@ -36,10 +40,11 @@ console.log('Today', ad2bs(mDate));
 // console.log('AD -> BS', ad2bs(new Date(1933, 3, 14)));
 // console.log('AD -> BS', ad2bs(new Date()));
 // console.log('Info', new Date(1992, 4, 30));
-// console.log('BS -> AD', bs2ad(2049, 2, 17));
-// console.log('BS -> AD', bs2ad(2046, 12, 12));
-// console.log('BS -> AD', bs2ad(2079, 1, 2));
-// console.log('BS -> AD', bs2ad(2079, 1, 1));
+console.log('BS -> AD', bs2ad(2049, 2, 17));
+console.log('BS -> AD', bs2ad(2046, 12, 12));
+console.log('BS -> AD', bs2ad(2081, 2, 15));
+console.log('BS -> AD', bs2ad(2080, 12, 1));
+console.log('BS -> AD', bs2ad(2079, 1, 1));
 
 // console.log(BSDatepicker.replacer("2049-12-12", getWordBoundaryRegExp('yyyy-mm-dd')));
 

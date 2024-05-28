@@ -18,38 +18,39 @@ function dateFromDate(date) {
 }
 
 export function ad2bs(date) {
-
-    date = dateFromDate(date);
-
     const minDate = minADDate(), maxDate = maxADDate();
 
     if (isDateSmaller(date, minDate) || isDateBigger(date, maxDate)) {
         throw new Error('Date out of conversion range: ' + date.toDateString());
     }
 
-    let days_since_begining = Math.floor((date.getTime() - AD_DATE_START.getTime()) / (86400 * 1000)) + 1;
+    let days_diff = Math.floor((date - AD_DATE_START) / (86400 * 1000)) + 1;
 
     let [bs_year, bs_month, bs_day] = [...bsDateStart];
 
-    while (days_since_begining > 0) {
+    while (days_diff > 0) {
         let days_in_bs_year = sum(bsCalendarData[bs_year.toString()]);
 
-        if (days_in_bs_year >= days_since_begining) {
+        if (days_diff <= days_in_bs_year) {
+
             for (let month = 1; month <= 12; month++) {
                 let days_in_bs_month = daysInMonth(bs_year, month);
 
-                if (days_in_bs_month >= days_since_begining) {
+                if (days_diff <= days_in_bs_month) {
+                    bs_day = days_diff;
                     bs_month = month;
-                    bs_day = days_since_begining;
-                    days_since_begining = 0;
+                    days_diff = 0;
                     break;
+
                 } else {
-                    days_since_begining -= days_in_bs_month;
+                    bs_month += 1;
+                    days_diff -= days_in_bs_month;
                 }
             }
+
         } else {
             bs_year += 1;
-            days_since_begining -= days_in_bs_year;
+            days_diff -= days_in_bs_year;
         }
     }
 
@@ -63,14 +64,14 @@ export function ad2bs(date) {
 }
 
 export function bs2ad(bsYear, bsMonth, bsDate) {
-
     let [year, month, date] = fixBsDate(bsYear, bsMonth, bsDate);
 
     if (month < 1 || month > 12) {
         throw new Error(`Invalid BS date: ${bsYear}-${bsMonth}-${bsDate}`);
     }
 
-    const initialTimestamp = AD_DATE_START.getTime();
+    const startDate = new Date(AD_DATE_START.getFullYear(), AD_DATE_START.getMonth(), AD_DATE_START.getDate());
+
     let days_since_begining = 0;
     let timestamp;
 
@@ -82,11 +83,15 @@ export function bs2ad(bsYear, bsMonth, bsDate) {
         (bsCalendarData[year.toString()] || []).slice(0, month - 1)
     )
 
-    days_since_begining += date;
+    days_since_begining += (date - 1);
 
-    timestamp = initialTimestamp + (days_since_begining * 86400 * 1000);
+    timestamp = startDate.getTime() + (days_since_begining * 86400 * 1000);
 
-    return dateFromDate(new Date(timestamp));
+    const result = new Date(timestamp);
+    
+    // console.log('bs - ad', {year, month, date, result});
+    
+    return result;
 }
 
 function fixYearAndMonth(year, month) {
@@ -162,7 +167,7 @@ export function clampBSDate(year, month, date) {
     if (
         (year > maxYear) ||
         (year == maxYear && month > maxMonth) ||
-        (year == maxYear && maonth == maxMonth && date > maxDate)
+        (year == maxYear && month == maxMonth && date > maxDate)
     ) {
         return [maxYear, maxMonth, maxDate];
     }
@@ -178,13 +183,13 @@ export function clampBSDate(year, month, date) {
     return fixBsDate(year, month, date);
 }
 
-const AD_DATE_START = new Date("1933-04-12"); // April 12, 1933
+const AD_DATE_START = dateFromDate(new Date("1933-04-13")); // April 13, 1933
 const bsDateStart = [1990, 1, 1];
 const bsCalendarData = {
     "1990": [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
-    "1991": [31, 32, 31, 32, 31, 30, 30, 29, 30, 29, 30, 30],
+    "1991": [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 30],
     "1992": [31, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31],
-    "1993": [31, 31, 31, 32, 31, 31, 30, 29, 30, 29, 30, 30],
+    "1993": [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
     "1994": [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
     "1995": [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 30],
     "1996": [31, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31],
@@ -272,13 +277,13 @@ const bsCalendarData = {
     "2078": [31, 31, 31, 32, 31, 31, 30, 29, 30, 29, 30, 30],
     "2079": [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
     "2080": [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 30],
-    "2081": [31, 31, 32, 32, 31, 30, 30, 30, 29, 30, 30, 30],
-    "2082": [30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 30, 30],
+    "2081": [31, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31],
+    "2082": [31, 31, 32, 31, 31, 30, 30, 30, 29, 30, 30, 30],
     "2083": [31, 31, 32, 31, 31, 30, 30, 30, 29, 30, 30, 30],
     "2084": [31, 31, 32, 31, 31, 30, 30, 30, 29, 30, 30, 30],
     "2085": [31, 32, 31, 32, 30, 31, 30, 30, 29, 30, 30, 30],
     "2086": [30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 30, 30],
-    "2087": [31, 31, 32, 31, 31, 31, 30, 30, 29, 30, 30, 30],
+    "2087": [31, 31, 32, 31, 31, 31, 30, 29, 30, 30, 30, 30],
     "2088": [30, 31, 32, 32, 30, 31, 30, 30, 29, 30, 30, 30],
     "2089": [30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 30, 30],
     "2090": [30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 30, 30],
@@ -291,12 +296,5 @@ const bsCalendarData = {
     "2097": [31, 32, 31, 32, 31, 30, 30, 30, 29, 30, 30, 30],
     "2098": [31, 31, 32, 31, 31, 31, 29, 30, 29, 30, 29, 31],
     "2099": [31, 31, 32, 31, 31, 31, 30, 29, 29, 30, 30, 30],
-    "2100": [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
-    "2101": [31, 31, 31, 32, 31, 31, 30, 29, 30, 29, 30, 30],
-    "2102": [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
-    "2103": [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 30],
-    "2104": [31, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31],
-    "2105": [31, 31, 31, 32, 31, 31, 30, 29, 30, 29, 30, 30],
-    "2106": [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
-    "2107": [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 30],
+    "2100": [31, 32, 31, 32, 30, 31, 30, 29, 30, 29, 30, 30],
 };
