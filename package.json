@@ -1,6 +1,6 @@
 {
   "name": "bs-datepicker",
-  "version": "3.3.6",
+  "version": "3.3.7",
   "scripts": {
     "dev": "NODE_ENV=development webpack",
     "dev:serve": "NODE_ENV=development webpack serve",
@@ -54,10 +54,7 @@
     "type": "git",
     "url": "git+https://gitlab.com/lekhnathrijal/bs-datepicker.git"
   },
-  "browserslist": [
-    "defaults",
-    "not IE 11"
-  ],
+  "browserslist": ["defaults", "not IE 11"],
   "keywords": [
     "datepicker",
     "plain js datepicker",
